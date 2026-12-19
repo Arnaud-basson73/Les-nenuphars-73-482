@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Les Nénuphars de l'Écho — Clé de Fa &amp; Rythmes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Réinitialisation et mise en page fluide plein écran */
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            height: 100%;
+            min-height: 100dvh;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(180deg, #064e3b 0%, #115e59 55%, #0c4a6e 100%);
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Trebuchet MS', 'Inter', system-ui, sans-serif;
+            font-weight: 800;
+        }
+        #canvas-wrapper {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            min-height: 245px;
+            max-height: 420px;
+            background: #0284c7;
+            border: 4px solid #ffffff;
+            border-radius: 22px;
+            overflow: hidden;
+        }
+        #mini-piano-keys, #composer-note-buttons {
+            display: grid;
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+            gap: 4px;
+        }
+        @media (max-width: 900px) {
+            #mini-piano-keys, #composer-note-buttons {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 520px) {
+            #mini-piano-keys, #composer-note-buttons {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+        .acc-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .acc-pill.active {
+            background: #0f172a;
+            color: #ffffff;
+            border-color: #0f172a;
+        }
+        .toy-btn {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .toy-btn:active {
+            transform: translateY(3px);
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 18px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+    <!-- Conteneur redimensionnable via le sélecteur de zoom -->
+    <div id="app-scale-container" class="flex-1 flex flex-col justify-between w-full origin-top transition-transform duration-200">
+
+        <!-- ==================== BARRE SUPÉRIEURE ==================== -->
+        <header class="px-3 sm:px-5 pt-2 pb-1.5 z-20 shrink-0">
+            <div class="max-w-5xl mx-auto bg-white/95 backdrop-blur-md border-4 border-emerald-300 rounded-3xl px-3.5 py-2 shadow-lg flex flex-wrap items-center justify-between gap-2">
+                <!-- Logo, Titre & Sous-titre Chambéry -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-lime-400 to-emerald-600 flex items-center justify-center shadow-md border-2 border-white text-xl">
+                        🐸
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-emerald-900 leading-none">
+                            Les Nénuphars de l'Écho
+                            <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-xl border border-amber-300 ml-1">Clé de Fa • Mi aigu</span>
+                        </h1>
+                        <p class="text-[10px] font-extrabold text-teal-800 mt-0.5">Pour les apprentis bassonistes de Chambéry</p>
+                        <p class="text-[11px] font-bold text-emerald-700 mt-0.5">Tessiture jusqu'au Mi4 (au-dessus de la portée), altérations ♯ / ♭ / ♮ et rythmes !</p>
+                    </div>
+                </div>
+
+                <!-- Traversées, Atelier Mélodies, Zoom & Micro -->
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <div class="flex items-center gap-1 bg-emerald-100 border-2 border-emerald-300 px-2.5 py-1 rounded-2xl">
+                        <span class="text-base">🪷</span>
+                        <span id="score-display" class="font-display text-base sm:text-lg font-bold text-emerald-800">0</span>
+                    </div>
+
+                    <div class="flex items-center gap-1 bg-amber-100 border-2 border-amber-300 px-2.5 py-1 rounded-2xl">
+                        <span class="text-base">🏆</span>
+                        <span id="best-score-display" class="font-display text-base sm:text-lg font-bold text-amber-700">0</span>
+                    </div>
+
+                    <select id="ui-scale-select" title="Réduire ou agrandir le cadre de l'application" class="bg-slate-100 border-2 border-slate-300 text-slate-800 font-bold text-xs rounded-xl px-2 py-1.5 cursor-pointer focus:outline-none">
+                        <option value="1" selected>🔍 100%</option>
+                        <option value="0.88">🔍 88%</option>
+                        <option value="0.78">🔍 78%</option>
+                        <option value="0.68">🔍 68%</option>
+                    </select>
+
+                    <button id="open-composer-btn" type="button" class="toy-btn flex items-center gap-1.5 bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-display font-bold text-xs sm:text-sm px-3 py-1.5 rounded-2xl border-2 border-amber-200 shadow-[0_3px_0_#9a3412] cursor-pointer">
+                        <span>✏️</span>
+                        <span>Mes Mélodies (<span id="saved-count-badge">0</span>)</span>
+                    </button>
+
+                    <button id="toggle-mic-btn" type="button" class="toy-btn flex items-center gap-1.5 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-2xl border-2 border-emerald-200 shadow-[0_3px_0_#065f46] cursor-pointer">
+                        <span id="mic-emoji" class="text-base">🎤</span>
+                        <span id="toggle-mic-text">Micro</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Message d'alerte micro / information -->
+        <div id="mic-alert" class="hidden max-w-2xl mx-auto px-4 mt-1 w-full z-30">
+            <div class="bg-amber-100 border-4 border-amber-400 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-amber-950 font-bold text-xs sm:text-sm shadow">
+                <span id="mic-alert-text">🙈 Autorise le micro dans ton navigateur (ou clique sur les notes en bas pour jouer / tester !).</span>
+                <button id="close-mic-alert-btn" type="button" class="bg-amber-400 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer">OK</button>
+            </div>
+        </div>
+
+        <!-- ==================== ZONE DE JEU PRINCIPALE ==================== -->
+        <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-1.5 flex flex-col gap-2 min-h-0">
+
+            <!-- BARRE D'ÉTAT : PHASE ÉCHO + RÉÉCOUTER + RÉGLAGES -->
+            <div class="bg-white/95 border-4 border-emerald-200 rounded-3xl px-3.5 py-2 shadow-md flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span id="echo-phase-badge" class="font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-2xl bg-sky-100 text-sky-900 border-2 border-sky-300">
+                        👂 Prêt pour l'écho
+                    </span>
+                    <button id="replay-echo-btn" type="button" class="toy-btn bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-xs sm:text-sm px-2.5 py-1 rounded-xl border-2 border-amber-300 cursor-pointer flex items-center gap-1" title="Réécouter la mélodie rythmique">
+                        <span>🔊</span> <span class="hidden sm:inline">Réécouter</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold uppercase text-slate-500">Entendu :</span>
+                    <span id="detected-note-pill" class="font-display font-bold text-xs sm:text-sm px-2.5 py-0.5 rounded-xl bg-slate-100 text-slate-500 min-w-[96px] text-center">
+                        Silence...
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <select id="diapason-select" title="Diapason de référence (La3)" class="bg-indigo-50 border-2 border-indigo-200 text-indigo-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                        <option value="438">🎛️ 438 Hz</option>
+                        <option value="439">🎛️ 439 Hz</option>
+                        <option value="440">🎛️ 440 Hz</option>
+                        <option value="441">🎛️ 441 Hz</option>
+                        <option value="442" selected>🎛️ 442 Hz</option>
+                        <option value="443">🎛️ 443 Hz</option>
+                        <option value="444">🎛️ 444 Hz</option>
+                    </select>
+
+                    <select id="instrument-select" title="Choix de l'instrument" class="bg-amber-50 border-2 border-amber-300 text-amber-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                        <option value="G" selected>𝄢 Fagottino Sol (+5te)</option>
+                        <option value="F">𝄢 Basson Fa (+4te)</option>
+                        <option value="C">𝄢 Basson Ut</option>
+                    </select>
+
+                    <select id="melody-source-select" title="Source des mélodies" class="bg-emerald-50 border-2 border-emerald-300 text-emerald-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                        <option value="all" selected>🎶 Toutes mélodies</option>
+                        <option value="custom">⭐ Mes créations</option>
+                        <option value="random">🎲 Aléatoire</option>
+                    </select>
+
+                    <select id="time-signature-select" title="Chiffrage de mesure" class="bg-teal-50 border-2 border-teal-300 text-teal-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                        <option value="4/4" selected>⏱️ 4/4</option>
+                        <option value="3/4">⏱️ 3/4</option>
+                        <option value="2/4">⏱️ 2/4</option>
+                        <option value="6/8">⏱️ 6/8</option>
+                    </select>
+
+                    <select id="pickup-select" title="Départ en levée (anacrouse)" class="bg-cyan-50 border-2 border-cyan-300 text-cyan-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                        <option value="0" selected>↗️ Sans levée</option>
+                        <option value="0.5">↗️ Levée 1/2 temps</option>
+                        <option value="1">↗️ Levée 1 temps</option>
+                        <option value="1.5">↗️ Levée 1,5 temps</option>
+                    </select>
+
+                    <select id="bpm-select" title="Tempo de la mélodie" class="bg-rose-50 border-2 border-rose-300 text-rose-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                        <option value="66">🐢 66 BPM</option>
+                        <option value="84" selected>🐸 84 BPM</option>
+                        <option value="104">🐇 104 BPM</option>
+                    </select>
+
+                    <select id="memory-mode-select" title="Mode lecture ou mémoire" class="bg-purple-50 border-2 border-purple-300 text-purple-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                        <option value="read" selected>👁️ Lecture + Écho</option>
+                        <option value="memory">🧠 Mémoire pure</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- RIVIÈRE DES NÉNUPHARS (CANVAS ADAPTATIF) -->
+            <div id="canvas-wrapper" class="relative w-full flex-1 min-h-[245px] max-h-[420px] bg-sky-600 border-4 border-white rounded-3xl shadow-2xl overflow-hidden">
+                <canvas id="game-canvas"></canvas>
+
+                <!-- ÉCRAN D'ACCUEIL -->
+                <div id="start-overlay" class="absolute inset-0 bg-slate-950/55 flex items-center justify-center p-4 z-20">
+                    <div class="bg-white border-4 border-emerald-400 rounded-3xl p-5 max-w-md w-full text-center shadow-2xl">
+                        <div class="text-4xl mb-1.5">🐸🪷🎶</div>
+                        <h2 class="font-display text-2xl font-bold text-emerald-900">Les Nénuphars de l'Écho</h2>
+                        <p class="text-[11px] font-extrabold text-teal-700 mt-0.5">Pour les apprentis bassonistes de Chambéry</p>
+                        <p class="text-xs sm:text-sm font-bold text-slate-600 mt-2">
+                            Tessiture élargie jusqu'au <span class="text-indigo-700 font-extrabold">Mi4 aigu (au-dessus de la portée)</span> avec <span class="text-amber-700 font-extrabold">dièses (♯), bémols (♭) et bécarres (♮)</span> en Clé de Fa !
+                        </p>
+                        <div class="mt-4 flex flex-wrap gap-2 justify-center">
+                            <button id="start-game-btn" type="button" class="toy-btn bg-gradient-to-b from-emerald-400 to-teal-600 hover:from-emerald-500 hover:to-teal-700 text-white font-display font-bold text-base px-6 py-2.5 rounded-2xl border-2 border-emerald-200 shadow-[0_4px_0_#065f46] cursor-pointer">
+                                ▶️ Traverser la rivière !
+                            </button>
+                            <button id="start-composer-btn" type="button" class="toy-btn bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-sm px-4 py-2.5 rounded-2xl border-2 border-amber-300 cursor-pointer">
+                                ✏️ Créer une mélodie
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MINI CLAVIER D'AIDE, ALTÉRATIONS ET OPTIONS DE LECTURE -->
+            <div class="bg-white/95 border-4 border-emerald-200 rounded-3xl p-2.5 shadow-md shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 px-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-extrabold text-slate-500 uppercase">𝄢 Clavier d'aide :</span>
+                        <button type="button" data-acc="flat" class="acc-pill live-acc-btn">♭ Bémol</button>
+                        <button type="button" data-acc="natural" class="acc-pill active live-acc-btn">♮ Bécarre</button>
+                        <button type="button" data-acc="sharp" class="acc-pill live-acc-btn">♯ Dièse</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="flex items-center gap-1 text-xs font-extrabold text-slate-700 cursor-pointer">
+                            <input id="hide-note-name-checkbox" type="checkbox" class="w-3.5 h-3.5 accent-amber-600 cursor-pointer">
+                            <span>🙈 Masquer noms</span>
+                        </label>
+                        <label class="flex items-center gap-1 text-xs font-extrabold text-slate-800 cursor-pointer">
+                            <input id="bw-staff-checkbox" type="checkbox" class="w-3.5 h-3.5 accent-slate-800 cursor-pointer">
+                            <span>🖤🤍 Noir &amp; Blanc</span>
+                        </label>
+                        <label class="flex items-center gap-1 text-xs font-extrabold text-emerald-800 cursor-pointer">
+                            <input id="any-octave-checkbox" type="checkbox" checked class="w-3.5 h-3.5 accent-emerald-600 cursor-pointer">
+                            <span>Toutes octaves</span>
+                        </label>
+                        <label class="flex items-center gap-1 text-xs font-extrabold text-amber-800 cursor-pointer" title="Désactiver les dièses et bémols dans les mélodies proposées">
+                            <input id="no-accidentals-checkbox" type="checkbox" class="w-3.5 h-3.5 accent-amber-600 cursor-pointer">
+                            <span>♮ Sans ♯/♭</span>
+                        </label>
+                    </div>
+                </div>
+                <div id="mini-piano-keys">
+                    <!-- Touches générées dynamiquement -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== MODALE : ATELIER DE CRÉATION & SAUVEGARDE ==================== -->
+    <div id="composer-modal" class="hidden fixed inset-0 bg-slate-950/65 flex items-center justify-center p-3 sm:p-5 z-50">
+        <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-3xl w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-amber-50 border-b-2 border-amber-200 px-5 py-3 flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-900">✏️ Atelier de Mélodies, Altérations &amp; Rythmes</h2>
+                    <p class="text-xs font-bold text-amber-700">Choisis l'altération (♭ / ♮ / ♯) et le rythme (dont croche pointée 𝅘𝅥𝅮.), puis ajoute jusqu'à 48 notes !</p>
+                </div>
+                <button id="close-composer-btn" type="button" class="toy-btn bg-slate-200 hover:bg-slate-300 text-slate-800 font-display font-bold px-3.5 py-1.5 rounded-xl cursor-pointer">
+                    ✕ Fermer
+                </button>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="melody-title-input" type="text" maxlength="40" placeholder="Titre (ex: Montée au Mi aigu, Étude en Si♭...)" class="flex-1 min-w-[200px] bg-slate-50 border-2 border-slate-300 focus:border-amber-500 rounded-xl px-3.5 py-2 font-bold text-sm text-slate-800 focus:outline-none">
+                    <button id="toggle-mic-record-btn" type="button" class="toy-btn bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-300 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
+                        <span id="mic-record-dot">🎙️</span>
+                        <span id="mic-record-label">Saisir au micro : OFF</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="text-xs font-extrabold uppercase text-teal-900">⏱️ Mesure :</span>
+                        <select id="composer-time-signature-select" class="bg-white border-2 border-teal-300 text-teal-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                            <option value="4/4" selected>4/4 (4 noires)</option>
+                            <option value="3/4">3/4 (3 noires)</option>
+                            <option value="2/4">2/4 (2 noires)</option>
+                            <option value="6/8">6/8 (6 croches)</option>
+                        </select>
+                        <select id="composer-pickup-select" title="Départ en levée" class="bg-cyan-50 border-2 border-cyan-300 text-cyan-900 font-bold text-xs rounded-xl px-2 py-1 cursor-pointer focus:outline-none">
+                            <option value="0" selected>Levée: 0</option>
+                            <option value="0.5">Levée: 1/2</option>
+                            <option value="1">Levée: 1</option>
+                            <option value="1.5">Levée: 1,5</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="text-xs font-extrabold uppercase text-amber-900">🎼 Altération :</span>
+                        <div id="accidental-selector-buttons" class="flex items-center gap-1"></div>
+                    </div>
+
+                    <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-1.5">
+                        <span class="text-xs font-extrabold uppercase text-indigo-900">🎵 Rythme :</span>
+                        <div id="rhythm-selector-buttons" class="flex flex-wrap items-center gap-1"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white border-2 border-slate-200 rounded-2xl p-2 flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between gap-2 mb-1.5 px-1">
+                        <span class="text-[11px] font-extrabold text-slate-500 uppercase">Partition défilante Clé de Fa (mesures jamais coupées) :</span>
+                        <div class="flex items-center gap-1.5">
+                            <button id="scroll-score-left-btn" type="button" class="text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300 cursor-pointer">◀</button>
+                            <button id="scroll-score-right-btn" type="button" class="text-[11px] font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded border border-slate-300 cursor-pointer">▶</button>
+                            <span id="composer-selected-info" class="text-[11px] font-bold text-emerald-700">Clic sur une note = écouter / Shift+Clic = supprimer</span>
+                        </div>
+                    </div>
+                    <div id="composer-staff-grid" class="w-full overflow-x-auto overflow-y-hidden p-1.5 border border-slate-200 rounded-xl bg-slate-50/40 scroll-smooth">
+                        <!-- Partition défilante continue en SVG (jamais coupée par mesure) -->
+                    </div>
+                    <div id="composer-note-strip" class="w-full flex flex-wrap items-center gap-1 py-1.5 px-1 mt-1 border-t border-slate-100 min-h-[30px]">
+                        <span class="text-[11px] font-bold text-slate-400 italic">Aucune note dans la liste</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between w-full px-2 pt-1 border-t border-slate-100 text-xs font-bold text-slate-500">
+                        <span id="draft-count-text">0 / 48 notes ajoutées</span>
+                        <div class="flex items-center gap-2">
+                            <button id="undo-note-btn" type="button" class="text-amber-700 hover:underline cursor-pointer">⌫ Effacer dernière note</button>
+                            <span>•</span>
+                            <button id="clear-draft-btn" type="button" class="text-rose-600 hover:underline cursor-pointer">🗑️ Tout vider</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-xs font-extrabold text-slate-500 uppercase mb-1.5">Clique sur une note pour l'ajouter avec l'altération et le rythme choisis :</p>
+                    <div id="composer-note-buttons"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button id="preview-draft-btn" type="button" class="toy-btn bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 font-display font-bold text-sm px-4 py-2 rounded-xl cursor-pointer">
+                        🔊 Écouter ma mélodie
+                    </button>
+                    <button id="save-melody-btn" type="button" class="toy-btn bg-gradient-to-b from-emerald-400 to-emerald-600 text-white border-2 border-emerald-200 shadow-[0_4px_0_#065f46] font-display font-bold text-sm sm:text-base px-5 py-2 rounded-xl cursor-pointer">
+                        💾 Enregistrer dans l'application
+                    </button>
+                </div>
+
+                <div class="border-t-2 border-slate-200 pt-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="font-display text-base font-bold text-slate-800">📚 Mes Mélodies Enregistrées</h3>
+                        <div class="flex items-center gap-2">
+                            <button id="export-melodies-btn" type="button" class="text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 cursor-pointer">
+                                ⬇️ Exporter (.json)
+                            </button>
+                            <label class="text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 cursor-pointer">
+                                ⬆️ Importer
+                                <input id="import-melodies-input" type="file" accept=".json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                    <div id="saved-melodies-list" class="flex flex-col gap-2 max-h-[180px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. TESSITURE ÉLARGIE JUSQU'AU MI4 AIGU, ALTÉRATIONS & FIGURES RYTHMIQUES
+         * ============================================================================
+         */
+        const NOTES = [
+            { id: 'E2', baseId: 'E2', pc: 4,  name: 'Mi',  writtenMidi: 40, staffStep: -3, band: 'grave',  hex: '#d97706', bgClass: 'bg-amber-600' },
+            { id: 'G2', baseId: 'G2', pc: 7,  name: 'Sol', writtenMidi: 43, staffStep: 0,  band: 'portée', hex: '#0284c7', bgClass: 'bg-sky-600' },
+            { id: 'A2', baseId: 'A2', pc: 9,  name: 'La',  writtenMidi: 45, staffStep: 1,  band: 'portée', hex: '#4f46e5', bgClass: 'bg-indigo-600' },
+            { id: 'B2', baseId: 'B2', pc: 11, name: 'Si',  writtenMidi: 47, staffStep: 2,  band: 'portée', hex: '#9333ea', bgClass: 'bg-purple-600' },
+            { id: 'C3', baseId: 'C3', pc: 0,  name: 'Do',  writtenMidi: 48, staffStep: 3,  band: 'portée', hex: '#ef4444', bgClass: 'bg-red-500' },
+            { id: 'D3', baseId: 'D3', pc: 2,  name: 'Ré',  writtenMidi: 50, staffStep: 4,  band: 'portée', hex: '#f97316', bgClass: 'bg-orange-500' },
+            { id: 'E3', baseId: 'E3', pc: 4,  name: 'Mi',  writtenMidi: 52, staffStep: 5,  band: 'portée', hex: '#eab308', bgClass: 'bg-yellow-500' },
+            { id: 'F3', baseId: 'F3', pc: 5,  name: 'Fa',  writtenMidi: 53, staffStep: 6,  band: 'portée', hex: '#10b981', bgClass: 'bg-emerald-500' },
+            { id: 'G3', baseId: 'G3', pc: 7,  name: 'Sol', writtenMidi: 55, staffStep: 7,  band: 'portée', hex: '#0ea5e9', bgClass: 'bg-sky-500' },
+            { id: 'A3', baseId: 'A3', pc: 9,  name: 'La',  writtenMidi: 57, staffStep: 8,  band: 'portée', hex: '#6366f1', bgClass: 'bg-indigo-500' },
+            { id: 'B3', baseId: 'B3', pc: 11, name: 'Si',  writtenMidi: 59, staffStep: 9,  band: 'aigu',   hex: '#a855f7', bgClass: 'bg-purple-500' },
+            { id: 'C4', baseId: 'C4', pc: 0,  name: 'Do',  writtenMidi: 60, staffStep: 10, band: 'aigu',   hex: '#e11d48', bgClass: 'bg-rose-500' },
+            { id: 'D4', baseId: 'D4', pc: 2,  name: 'Ré',  writtenMidi: 62, staffStep: 11, band: 'aigu',   hex: '#ea580c', bgClass: 'bg-orange-600' },
+            { id: 'E4', baseId: 'E4', pc: 4,  name: 'Mi',  writtenMidi: 64, staffStep: 12, band: 'aigu',   hex: '#ca8a04', bgClass: 'bg-yellow-600' }
+        ];
+
+        const ACCIDENTALS = [
+            { id: 'flat',    symbol: '♭', label: 'Bémol',   semitoneOffset: -1 },
+            { id: 'natural', symbol: '♮', label: 'Bécarre', semitoneOffset: 0 },
+            { id: 'sharp',   symbol: '♯', label: 'Dièse',   semitoneOffset: 1 }
+        ];
+
+        const RHYTHMS = [
+            { id: 'half',          label: 'Blanche',         beats: 2.0,  symbol: '𝅗𝅥' },
+            { id: 'dotted',        label: 'Noire pointée',   beats: 1.5,  symbol: '𝅘𝅥.' },
+            { id: 'quarter',       label: 'Noire',           beats: 1.0,  symbol: '𝅘𝅥' },
+            { id: 'dotted_eighth', label: 'Croche pointée',  beats: 0.75, symbol: '𝅘𝅥𝅮.' },
+            { id: 'eighth',        label: 'Croche',          beats: 0.5,  symbol: '𝅘𝅥𝅮' },
+            { id: 'sixteenth',     label: 'Double',          beats: 0.25, symbol: '𝅘𝅥𝅯' },
+            { id: 'rest_whole',    label: 'Pause',           beats: 4.0,  symbol: '𝄻', isRest: true },
+            { id: 'rest_half',     label: 'Demi-pause',      beats: 2.0,  symbol: '𝄼', isRest: true },
+            { id: 'rest_quarter',  label: 'Soupir',          beats: 1.0,  symbol: '𝄽', isRest: true },
+            { id: 'rest_eighth',   label: 'Demi-soupir',     beats: 0.5,  symbol: '𝄾', isRest: true },
+            { id: 'rest_sixteenth',label: 'Quart de soupir', beats: 0.25, symbol: '𝄿', isRest: true }
+        ];
+
+        const NOTES_BY_ID = Object.fromEntries(NOTES.map(n => [n.id, n]));
+        const ACCIDENTALS_BY_ID = Object.fromEntries(ACCIDENTALS.map(a => [a.id, a]));
+        const RHYTHMS_BY_ID = Object.fromEntries(RHYTHMS.map(r => [r.id, r]));
+
+        const TIME_SIGNATURES = {
+            '4/4': { id: '4/4', top: 4, bottom: 4, capacityQuarter: 4.0, strongBeatsQuarter: [0, 2.0] },
+            '3/4': { id: '3/4', top: 3, bottom: 4, capacityQuarter: 3.0, strongBeatsQuarter: [0] },
+            '2/4': { id: '2/4', top: 2, bottom: 4, capacityQuarter: 2.0, strongBeatsQuarter: [0] },
+            '6/8': { id: '6/8', top: 6, bottom: 8, capacityQuarter: 3.0, strongBeatsQuarter: [0, 1.5] }
+        };
+
+        function getTimeSignatureConfig(tsId) {
+            return TIME_SIGNATURES[tsId] || TIME_SIGNATURES['4/4'];
+        }
+
+        function computeMeasureMeta(notesArray, tsId, pickupBeatsQuarter = 0) {
+            const cfg = getTimeSignatureConfig(tsId);
+            const cap = cfg.capacityQuarter;
+            const eps = 1e-6;
+            const pickup = Math.max(0, Math.min(cap - 0.25, Number(pickupBeatsQuarter) || 0));
+            let currentCap = pickup > 0 ? pickup : cap;
+            let accQuarter = 0;
+            let measureIdx = 0;
+            const meta = [];
+
+            notesArray.forEach((rawNote, idx) => {
+                const beats = rawNote.beats || 1;
+                const isMeasureStart = idx === 0 || (accQuarter >= currentCap - eps);
+                if (idx > 0 && accQuarter >= currentCap - eps) {
+                    measureIdx += 1;
+                    accQuarter = 0;
+                    currentCap = cap;
+                }
+                const startInMeasure = accQuarter;
+                accQuarter += beats;
+                const completesMeasure = accQuarter >= currentCap - eps;
+                const isBarlineAfter = idx < notesArray.length - 1 && completesMeasure;
+                const isFinalBar = idx === notesArray.length - 1;
+                meta.push({
+                    measureIdx,
+                    isMeasureStart,
+                    startInMeasure,
+                    isBarlineAfter,
+                    isFinalBar
+                });
+            });
+
+            return { cfg, meta };
+        }
+
+        const CHROMATIC_SHARPS = ['Do', 'Do♯', 'Ré', 'Ré♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+        const CHROMATIC_FLATS  = ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+
+        const INSTRUMENT_TRANSPOSITION = {
+            G: 7,
+            F: 5,
+            C: 0
+        };
+
+        const BUILTIN_MELODIES = [
+            {
+                id: 'builtin_1',
+                title: 'Montée jusqu\'au Mi aigu',
+                timeSignature: '4/4',
+            pickupBeats: 0,
+                steps: [
+                    { noteId: 'C3', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'E3', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'G3', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'C4', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'E4', accidental: 'natural', rhythm: 'half' }
+                ]
+            },
+            {
+                id: 'builtin_2',
+                title: 'Jeu de Fa♯ et Si♭',
+                timeSignature: '4/4',
+                steps: [
+                    { noteId: 'F3', accidental: 'sharp',   rhythm: 'quarter' },
+                    { noteId: 'G3', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'B3', accidental: 'flat',    rhythm: 'quarter' },
+                    { noteId: 'C4', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'D4', accidental: 'natural', rhythm: 'half' }
+                ]
+            },
+            {
+                id: 'builtin_3',
+                title: 'Élan pointé vers Mi4',
+                timeSignature: '3/4',
+                steps: [
+                    { noteId: 'G3', accidental: 'natural', rhythm: 'dotted' },
+                    { noteId: 'A3', accidental: 'natural', rhythm: 'eighth' },
+                    { noteId: 'C4', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'E4', accidental: 'natural', rhythm: 'half' }
+                ]
+            },
+            {
+                id: 'builtin_4',
+                title: 'Valse des altérations',
+                timeSignature: '6/8',
+                steps: [
+                    { noteId: 'D3', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'E3', accidental: 'flat',    rhythm: 'quarter' },
+                    { noteId: 'F3', accidental: 'sharp',   rhythm: 'quarter' },
+                    { noteId: 'G3', accidental: 'natural', rhythm: 'quarter' },
+                    { noteId: 'E4', accidental: 'natural', rhythm: 'half' }
+                ]
+            }
+        ];
+
+        const STORAGE_KEY_MELODIES = 'nenuphars_fagottino_melodies_v3';
+        const MAX_MELODY_NOTES = 48;
+
+        function createMelodyStep(noteId, rhythmId = 'quarter', accidentalId = 'natural') {
+            const baseNote = NOTES_BY_ID[noteId] || NOTES[4];
+            const acc = ACCIDENTALS_BY_ID[accidentalId] || ACCIDENTALS_BY_ID.natural;
+            const rhythm = RHYTHMS_BY_ID[rhythmId] || RHYTHMS_BY_ID.quarter;
+            const writtenMidi = baseNote.writtenMidi + acc.semitoneOffset;
+
+            let displayName = baseNote.name;
+            if (acc.id === 'sharp') displayName = `${baseNote.name}♯`;
+            else if (acc.id === 'flat') displayName = `${baseNote.name}♭`;
+
+            const isRest = !!rhythm.isRest;
+            return {
+                ...baseNote,
+                isRest,
+                writtenMidi,
+                accidental: isRest ? 'natural' : acc.id,
+                accidentalSymbol: isRest ? '' : acc.symbol,
+                displayName: isRest ? rhythm.label : displayName,
+                rhythm: rhythm.id,
+                beats: rhythm.beats,
+                rhythmLabel: rhythm.label
+            };
+        }
+
+        function getSoundingMidi(noteObj) {
+            const shift = INSTRUMENT_TRANSPOSITION[state.instrumentMode] || 0;
+            return noteObj.writtenMidi + shift;
+        }
+
+        function getSoundingNoteName(noteObj) {
+            const soundingMidi = Math.round(getSoundingMidi(noteObj));
+            const pc = ((soundingMidi % 12) + 12) % 12;
+            return noteObj.accidental === 'flat' ? CHROMATIC_FLATS[pc] : CHROMATIC_SHARPS[pc];
+        }
+
+        function loadSavedMelodies() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_MELODIES);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        const state = {
+            audioCtx: null,
+            analyser: null,
+            micStream: null,
+            isListening: false,
+
+            detectedMidi: null,
+            smoothedMidi: null,
+            virtualKeyMidi: null,
+
+            gameState: 'start',
+            phase: 'idle',
+            score: 0,
+            bestScore: parseInt(localStorage.getItem('nenuphars_fagottino_best') || '0', 10),
+            diapasonHz: parseInt(localStorage.getItem('fagottino_diapason_hz') || '442', 10),
+            instrumentMode: 'G',
+            melodySource: 'all',
+            timeSignature: '4/4',
+            bpm: 84,
+            memoryMode: 'read',
+            hideNoteName: false,
+            bwStaff: false,
+            anyOctave: true,
+            noAccidentals: false,
+            liveAccidental: 'natural',
+
+            savedMelodies: loadSavedMelodies(),
+            activeCustomMelodyId: null,
+            draftNotes: [],
+            selectedDraftRhythm: 'quarter',
+            selectedDraftAccidental: 'natural',
+            micRecordMode: false,
+            micRecordHoldTimer: 0,
+            micRecordWaitSilence: false,
+
+            currentMelodyTitle: '',
+            melodyNotes: [],
+            cameraScrollPad: 0,
+            demoHighlightIdx: -1,
+            demoTimers: [],
+            currentPadIdx: 0,
+            holdTimer: 0,
+            requireSilenceBeforeNext: false,
+            celebrateTimer: 0,
+
+            frog: {
+                x: 84,
+                y: 250,
+                startX: 84,
+                startY: 250,
+                targetX: 84,
+                targetY: 250,
+                jumpProgress: 1
+            },
+
+            ripples: [],
+            particles: [],
+            lastTime: 0
+        };
+
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const scoreDisplay = document.getElementById('score-display');
+        const bestScoreDisplay = document.getElementById('best-score-display');
+        const echoPhaseBadge = document.getElementById('echo-phase-badge');
+        const detectedNotePill = document.getElementById('detected-note-pill');
+        const startOverlay = document.getElementById('start-overlay');
+        const savedCountBadge = document.getElementById('saved-count-badge');
+        const diapasonSelect = document.getElementById('diapason-select');
+
+        bestScoreDisplay.textContent = state.bestScore;
+        savedCountBadge.textContent = state.savedMelodies.length;
+        diapasonSelect.value = String(state.diapasonHz);
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = Math.round(rect.width);
+                canvas.height = Math.round(rect.height);
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(() => resizeCanvas()).observe(wrapper);
+        }
+        resizeCanvas();
+
+        function syncAccidentalButtons() {
+            document.querySelectorAll('.live-acc-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.acc === state.liveAccidental);
+            });
+        }
+
+        function renderPianoKeys() {
+            const pianoContainer = document.getElementById('mini-piano-keys');
+            pianoContainer.innerHTML = '';
+            NOTES.forEach(note => {
+                const step = createMelodyStep(note.id, 'quarter', state.liveAccidental);
+                const soundingName = getSoundingNoteName(step);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `toy-btn ${note.bgClass} text-white font-display font-bold py-1.5 px-1 rounded-xl border-2 border-white shadow flex flex-col items-center justify-center cursor-pointer leading-tight`;
+                btn.innerHTML = `
+                    <span class="text-xs sm:text-sm">${step.displayName}</span>
+                    <span class="text-[10px] opacity-90">(${soundingName})</span>
+                `;
+
+                const pressKey = (e) => {
+                    e.preventDefault();
+                    const sMidi = getSoundingMidi(step);
+                    state.virtualKeyMidi = sMidi;
+                    playSynthNote(sMidi, 0.45);
+                };
+                const releaseKey = () => {
+                    state.virtualKeyMidi = null;
+                };
+
+                btn.addEventListener('mousedown', pressKey);
+                btn.addEventListener('mouseup', releaseKey);
+                btn.addEventListener('mouseleave', releaseKey);
+                btn.addEventListener('touchstart', pressKey, { passive: false });
+                btn.addEventListener('touchend', releaseKey);
+
+                pianoContainer.appendChild(btn);
+            });
+        }
+        renderPianoKeys();
+
+        function ensureAudioContext() {
+            try {
+                if (!state.audioCtx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    state.audioCtx = new AudioCtx();
+                }
+                if (state.audioCtx.state === 'suspended') {
+                    state.audioCtx.resume();
+                }
+            } catch (err) {}
+        }
+
+        function midiToFreq(midi) {
+            return state.diapasonHz * Math.pow(2, (midi - 69) / 12);
+        }
+
+        function playSynthNote(midi, duration = 0.5) {
+            try {
+                ensureAudioContext();
+                if (!state.audioCtx) return;
+                const now = state.audioCtx.currentTime;
+                const freq = midiToFreq(midi);
+
+                const osc1 = state.audioCtx.createOscillator();
+                const osc2 = state.audioCtx.createOscillator();
+                const filter = state.audioCtx.createBiquadFilter();
+                const gain = state.audioCtx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc2.type = 'triangle';
+                osc1.frequency.setValueAtTime(freq, now);
+                osc2.frequency.setValueAtTime(freq, now);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(freq * 4.4, now);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.18, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                osc1.connect(filter);
+                osc2.connect(filter);
+                filter.connect(gain);
+                gain.connect(state.audioCtx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + duration + 0.04);
+                osc2.stop(now + duration + 0.04);
+            } catch (err) {}
+        }
+
+        function playFrogRibbit() {
+            try {
+                ensureAudioContext();
+                if (!state.audioCtx) return;
+                const now = state.audioCtx.currentTime;
+                [392.0, 523.25, 659.25].forEach((freq, idx) => {
+                    const osc = state.audioCtx.createOscillator();
+                    const gain = state.audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+                    gain.gain.linearRampToValueAtTime(0.14, now + idx * 0.07 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(state.audioCtx.destination);
+                    osc.start(now + idx * 0.07);
+                    osc.stop(now + idx * 0.07 + 0.28);
+                });
+            } catch (e) {}
+        }
+
+        async function toggleMicrophone() {
+            const btnText = document.getElementById('toggle-mic-text');
+            const btnEmoji = document.getElementById('mic-emoji');
+            const btn = document.getElementById('toggle-mic-btn');
+            const alertBox = document.getElementById('mic-alert');
+            const alertText = document.getElementById('mic-alert-text');
+
+            if (state.isListening) {
+                if (state.micStream) state.micStream.getTracks().forEach(t => t.stop());
+                state.isListening = false;
+                state.detectedMidi = null;
+                btnText.textContent = 'Micro';
+                btnEmoji.textContent = '🎤';
+                btn.classList.remove('from-rose-500', 'to-rose-700');
+                btn.classList.add('from-emerald-400', 'to-emerald-600');
+                return;
+            }
+
+            try {
+                ensureAudioContext();
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    alertText.textContent = '🙈 Micro indisponible ici : utilise le clavier d\'aide en bas pour jouer les notes !';
+                    alertBox.classList.remove('hidden');
+                    return;
+                }
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+                });
+                state.micStream = stream;
+                const source = state.audioCtx.createMediaStreamSource(stream);
+                state.analyser = state.audioCtx.createAnalyser();
+                state.analyser.fftSize = 4096;
+                source.connect(state.analyser);
+
+                state.isListening = true;
+                alertBox.classList.add('hidden');
+                btnText.textContent = 'Micro ON';
+                btnEmoji.textContent = '🟢';
+                btn.classList.remove('from-emerald-400', 'to-emerald-600');
+                btn.classList.add('from-rose-500', 'to-rose-700');
+            } catch (err) {
+                alertText.textContent = '🙈 Autorise le micro dans ton navigateur (ou clique sur les notes en bas pour tester !).';
+                alertBox.classList.remove('hidden');
+            }
+        }
+
+        function autoCorrelate(buffer, sampleRate) {
+            const SIZE = buffer.length;
+            let rms = 0;
+            for (let i = 0; i < SIZE; i++) rms += buffer[i] * buffer[i];
+            rms = Math.sqrt(rms / SIZE);
+            if (rms < 0.012) return -1;
+
+            let r1 = 0, r2 = SIZE - 1;
+            const thres = 0.2;
+            for (let i = 0; i < SIZE / 2; i++) {
+                if (Math.abs(buffer[i]) < thres) { r1 = i; break; }
+            }
+            for (let i = 1; i < SIZE / 2; i++) {
+                if (Math.abs(buffer[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+            }
+
+            const trimmed = buffer.slice(r1, r2);
+            const c = new Array(trimmed.length).fill(0);
+            for (let i = 0; i < trimmed.length; i++) {
+                for (let j = 0; j < trimmed.length - i; j++) {
+                    c[i] += trimmed[j] * trimmed[j + i];
+                }
+            }
+
+            let d = 0;
+            while (d < c.length - 1 && c[d] > c[d + 1]) d++;
+            let maxval = -1, maxpos = -1;
+            for (let i = d; i < c.length; i++) {
+                if (c[i] > maxval) { maxval = c[i]; maxpos = i; }
+            }
+            if (maxpos <= 0 || maxval / c[0] < 0.45) return -1;
+
+            let T0 = maxpos;
+            if (T0 > 0 && T0 < c.length - 1) {
+                const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
+                const a = (x1 + x3 - 2 * x2) / 2;
+                const b = (x3 - x1) / 2;
+                if (a) T0 = T0 - b / (2 * a);
+            }
+
+            const freq = sampleRate / T0;
+            if (freq < 60 || freq > 1300) return -1;
+            return freq;
+        }
+
+        function freqToMidi(freq) {
+            return 69 + 12 * Math.log2(freq / state.diapasonHz);
+        }
+
+        const audioBuf = new Float32Array(4096);
+
+        function updatePitchDetection() {
+            let currentMidi = null;
+
+            if (state.virtualKeyMidi !== null) {
+                currentMidi = state.virtualKeyMidi;
+            } else if (state.isListening && state.analyser && state.audioCtx) {
+                state.analyser.getFloatTimeDomainData(audioBuf);
+                const freq = autoCorrelate(audioBuf, state.audioCtx.sampleRate);
+                if (freq > 0) currentMidi = freqToMidi(freq);
+            }
+
+            if (currentMidi !== null) {
+                state.smoothedMidi = state.smoothedMidi === null ? currentMidi : state.smoothedMidi * 0.65 + currentMidi * 0.35;
+                state.detectedMidi = state.smoothedMidi;
+                const rounded = Math.round(state.detectedMidi);
+                const pc = ((rounded % 12) + 12) % 12;
+                const octave = Math.floor(rounded / 12) - 1;
+                const labelName = state.liveAccidental === 'flat' ? CHROMATIC_FLATS[pc] : CHROMATIC_SHARPS[pc];
+                detectedNotePill.textContent = `${labelName}${octave}`;
+                detectedNotePill.className = 'font-display font-bold text-xs sm:text-sm px-2.5 py-0.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 min-w-[96px] text-center';
+            } else {
+                state.smoothedMidi = null;
+                state.detectedMidi = null;
+                detectedNotePill.textContent = 'Silence...';
+                detectedNotePill.className = 'font-display font-bold text-xs sm:text-sm px-2.5 py-0.5 rounded-xl bg-slate-100 text-slate-500 min-w-[96px] text-center';
+            }
+        }
+
+        function clearDemoTimers() {
+            state.demoTimers.forEach(id => clearTimeout(id));
+            state.demoTimers = [];
+        }
+
+        function normalizeStoredSteps(melodyObj) {
+            const stripAcc = (acc) => state.noAccidentals ? 'natural' : (acc || 'natural');
+            if (Array.isArray(melodyObj.steps)) {
+                return melodyObj.steps.map(s => createMelodyStep(s.noteId, s.rhythm, stripAcc(s.accidental)));
+            }
+            if (Array.isArray(melodyObj.noteIds)) {
+                return melodyObj.noteIds.map(id => createMelodyStep(id, 'quarter', 'natural'));
+            }
+            return [];
+        }
+
+        function pickNextMelody() {
+            if (state.activeCustomMelodyId) {
+                const chosen = state.savedMelodies.find(m => m.id === state.activeCustomMelodyId);
+                state.activeCustomMelodyId = null;
+                if (chosen) {
+                    state.currentMelodyTitle = chosen.title;
+                    return normalizeStoredSteps(chosen);
+                }
+            }
+
+            if (state.melodySource === 'custom' && state.savedMelodies.length > 0) {
+                const m = state.savedMelodies[state.score % state.savedMelodies.length];
+                state.currentMelodyTitle = m.title;
+                return normalizeStoredSteps(m);
+            }
+
+            if (state.melodySource === 'random') {
+                const pool = NOTES.slice(4);
+                const accPool = state.noAccidentals ? ['natural'] : ['natural', 'sharp', 'flat'];
+                const rhythmPool = ['half', 'dotted', 'quarter', 'dotted_eighth', 'eighth', 'sixteenth'];
+                const len = Math.min(6, 4 + Math.floor(state.score / 3));
+                const seq = [];
+                let idx = Math.floor(Math.random() * pool.length);
+                for (let i = 0; i < len; i++) {
+                    const r = rhythmPool[Math.floor(Math.random() * rhythmPool.length)];
+                    const a = accPool[Math.floor(Math.random() * accPool.length)];
+                    seq.push(createMelodyStep(pool[idx].id, r, a));
+                    idx = Math.max(0, Math.min(pool.length - 1, idx + (Math.random() < 0.55 ? 1 : -1)));
+                }
+                state.currentMelodyTitle = state.noAccidentals ? 'Mélodie surprise (sans ♯/♭)' : 'Mélodie surprise (aigu & ♯/♭)';
+                return seq;
+            }
+
+            const combined = [...state.savedMelodies, ...BUILTIN_MELODIES];
+            const chosen = combined[state.score % combined.length];
+            state.currentMelodyTitle = chosen.title;
+            if (chosen.timeSignature && TIME_SIGNATURES[chosen.timeSignature]) {
+                state.timeSignature = chosen.timeSignature;
+                const tsSel = document.getElementById('time-signature-select');
+                if (tsSel) tsSel.value = state.timeSignature;
+            }
+            if (typeof chosen.pickupBeats === 'number') {
+                state.pickupBeats = chosen.pickupBeats;
+                const pSel = document.getElementById('pickup-select');
+                if (pSel) pSel.value = String(state.pickupBeats);
+            }
+            return normalizeStoredSteps(chosen);
+        }
+
+        function getLilypadPositions() {
+            const count = state.melodyNotes.length;
+            if (count === 0) return [];
+
+            const startX = 165;
+            const availableW = Math.max(240, canvas.width - 280);
+            const stepX = count <= 1 ? 0 : Math.max(92, availableW / (count - 1));
+            const scrollOffsetX = state.cameraScrollPad * stepX;
+
+            const positions = [];
+            for (let i = 0; i < count; i++) {
+                const note = state.melodyNotes[i];
+                const x = (count === 1 ? canvas.width * 0.5 : startX + i * stepX) - scrollOffsetX;
+                const y = canvas.height * 0.72 + (i % 2 === 0 ? -14 : 16);
+                positions.push({ x, y, beats: note.beats || 1 });
+            }
+            return positions;
+        }
+
+        function getRequiredHoldForNote(note) {
+            if (note.beats >= 2.0) return 0.52;
+            if (note.beats >= 1.5) return 0.40;
+            if (note.beats >= 1.0) return 0.28;
+            return 0.18;
+        }
+
+        function playEchoDemonstration() {
+            clearDemoTimers();
+            ensureAudioContext();
+            state.phase = 'listening_demo';
+            state.demoHighlightIdx = -1;
+            echoPhaseBadge.textContent = '👂 Écoute le rythme...';
+            echoPhaseBadge.className = 'font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-2xl bg-amber-100 text-amber-900 border-2 border-amber-300';
+
+            const secPerBeat = 60 / state.bpm;
+            let elapsedMs = 240;
+
+            const { cfg, meta } = computeMeasureMeta(state.melodyNotes, state.timeSignature, state.pickupBeats);
+            state.melodyNotes.forEach((note, idx) => {
+                const durSec = (note.beats || 1) * secPerBeat;
+                const mInfo = meta[idx];
+                const isStrong = mInfo && cfg.strongBeatsQuarter.some(sb => Math.abs(mInfo.startInMeasure - sb) < 0.08);
+                const tId = setTimeout(() => {
+                    state.demoHighlightIdx = idx;
+                    const pads = getLilypadPositions();
+                    if (pads[idx]) {
+                        state.ripples.push({ x: pads[idx].x, y: pads[idx].y, r: isStrong ? 18 : 12, alpha: 0.95 });
+                    }
+                    if (!note.isRest) playSynthNote(getSoundingMidi(note), Math.max(0.14, durSec * 0.88));
+                }, elapsedMs);
+                state.demoTimers.push(tId);
+                elapsedMs += durSec * 1000;
+            });
+
+            const endTimer = setTimeout(() => {
+                state.demoHighlightIdx = -1;
+                state.phase = 'player_turn';
+                echoPhaseBadge.textContent = '🐸 À toi de jouer !';
+                echoPhaseBadge.className = 'font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-2xl bg-emerald-100 text-emerald-900 border-2 border-emerald-400';
+            }, elapsedMs + 180);
+            state.demoTimers.push(endTimer);
+        }
+
+        function startNewRiverCrossing() {
+            state.melodyNotes = pickNextMelody();
+            state.cameraScrollPad = 0;
+            state.currentPadIdx = 0;
+            state.holdTimer = 0;
+            state.requireSilenceBeforeNext = false;
+            state.celebrateTimer = 0;
+
+            state.frog.x = 76;
+            state.frog.y = canvas.height * 0.71;
+            state.frog.startX = state.frog.x;
+            state.frog.startY = state.frog.y;
+            state.frog.targetX = state.frog.x;
+            state.frog.targetY = state.frog.y;
+            state.frog.jumpProgress = 1;
+
+            playEchoDemonstration();
+        }
+
+        function triggerFrogJump(targetX, targetY) {
+            state.frog.startX = state.frog.x;
+            state.frog.startY = state.frog.y;
+            state.frog.targetX = targetX;
+            state.frog.targetY = targetY;
+            state.frog.jumpProgress = 0;
+        }
+
+        function createBurst(x, y, color, count = 24) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+                const speed = 65 + Math.random() * 170;
+                state.particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 35,
+                    life: 1,
+                    color: i % 2 === 0 ? '#fde047' : color,
+                    size: 4 + Math.random() * 5
+                });
+            }
+        }
+
+        function isNoteMatching(targetNote, detectedMidi) {
+            if (detectedMidi === null) return false;
+            const expectedMidi = getSoundingMidi(targetNote);
+            const tolerance = 0.48;
+
+            if (state.anyOctave) {
+                const diff = ((detectedMidi - expectedMidi) % 12 + 12) % 12;
+                const dist = Math.min(diff, 12 - diff);
+                return dist <= tolerance;
+            }
+            return Math.abs(detectedMidi - expectedMidi) <= tolerance;
+        }
+
+        function startGame() {
+            ensureAudioContext();
+            state.gameState = 'playing';
+            state.score = 0;
+            scoreDisplay.textContent = '0';
+            state.ripples = [];
+            state.particles = [];
+            startOverlay.classList.add('hidden');
+            startNewRiverCrossing();
+        }
+
+        function updateGame(dt) {
+            const count = state.melodyNotes.length;
+            const visibleSlots = Math.max(4, Math.floor((canvas.width - 240) / 86));
+            const activeIndex = state.phase === 'listening_demo'
+                ? Math.max(0, state.demoHighlightIdx)
+                : state.currentPadIdx;
+            const maxScroll = Math.max(0, count - visibleSlots);
+            const targetScroll = Math.min(maxScroll, Math.max(0, activeIndex - 2));
+            state.cameraScrollPad += (targetScroll - state.cameraScrollPad) * Math.min(1, dt * 6.5);
+
+            if (state.frog.jumpProgress < 1) {
+                state.frog.jumpProgress = Math.min(1, state.frog.jumpProgress + dt * 4.2);
+                const t = state.frog.jumpProgress;
+                state.frog.x = state.frog.startX + (state.frog.targetX - state.frog.startX) * t;
+                state.frog.y = state.frog.startY + (state.frog.targetY - state.frog.startY) * t - Math.sin(t * Math.PI) * 52;
+            } else if (state.phase === 'player_turn' && state.currentPadIdx > 0 && state.currentPadIdx <= state.melodyNotes.length) {
+                const pads = getLilypadPositions();
+                const landedPad = pads[state.currentPadIdx - 1];
+                if (landedPad) {
+                    state.frog.x = landedPad.x;
+                    state.frog.y = landedPad.y - 6;
+                }
+            }
+
+            for (let i = state.ripples.length - 1; i >= 0; i--) {
+                const r = state.ripples[i];
+                r.r += dt * 48;
+                r.alpha -= dt * 0.85;
+                if (r.alpha <= 0) state.ripples.splice(i, 1);
+            }
+
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const p = state.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 200 * dt;
+                p.life -= dt * 1.4;
+                if (p.life <= 0) state.particles.splice(i, 1);
+            }
+
+            if (state.gameState !== 'playing') return;
+
+            if (state.phase === 'crossing_celebration') {
+                state.celebrateTimer -= dt;
+                if (state.celebrateTimer <= 0) {
+                    startNewRiverCrossing();
+                }
+                return;
+            }
+
+            if (state.phase !== 'player_turn') return;
+
+            const targetNote = state.melodyNotes[state.currentPadIdx];
+            if (!targetNote) return;
+            if (targetNote.isRest) {
+                state.holdTimer += dt;
+                if (state.holdTimer >= Math.min(0.45, getRequiredHoldForNote(targetNote))) {
+                    state.holdTimer = 0;
+                    const pads = getLilypadPositions();
+                    const pad = pads[state.currentPadIdx];
+                    if (pad) triggerFrogJump(pad.x, pad.y - 6);
+                    state.currentPadIdx += 1;
+                    if (state.currentPadIdx >= state.melodyNotes.length) {
+                        state.phase = 'crossing_celebration';
+                        state.celebrateTimer = 1.4;
+                        state.score += 1;
+                        scoreDisplay.textContent = state.score;
+                        echoPhaseBadge.textContent = `🎉 Mélodie complète (${state.melodyNotes.length} notes) réussie !`;
+                        if (state.score > state.bestScore) {
+                            state.bestScore = state.score;
+                            localStorage.setItem('nenuphars_fagottino_best', String(state.bestScore));
+                            bestScoreDisplay.textContent = state.bestScore;
+                        }
+                    }
+                }
+                return;
+            }
+
+            if (state.requireSilenceBeforeNext) {
+                if (!isNoteMatching(targetNote, state.detectedMidi)) {
+                    state.requireSilenceBeforeNext = false;
+                } else {
+                    return;
+                }
+            }
+
+            const requiredHold = getRequiredHoldForNote(targetNote);
+
+            if (isNoteMatching(targetNote, state.detectedMidi)) {
+                state.holdTimer += dt;
+                if (state.holdTimer >= requiredHold) {
+                    state.holdTimer = 0;
+                    const pads = getLilypadPositions();
+                    const pad = pads[state.currentPadIdx];
+                    if (pad) {
+                        triggerFrogJump(pad.x, pad.y - 6);
+                        state.ripples.push({ x: pad.x, y: pad.y, r: 16, alpha: 0.95 });
+                        createBurst(pad.x, pad.y - 10, targetNote.hex, 16);
+                    }
+
+                    const prevNote = targetNote;
+                    state.currentPadIdx += 1;
+
+                    const nextNote = state.melodyNotes[state.currentPadIdx];
+                    if (nextNote && getSoundingMidi(nextNote) === getSoundingMidi(prevNote)) {
+                        state.requireSilenceBeforeNext = true;
+                    }
+
+                    if (state.currentPadIdx >= state.melodyNotes.length) {
+                        state.phase = 'crossing_celebration';
+                        state.celebrateTimer = 1.55;
+                        state.score += 1;
+                        scoreDisplay.textContent = state.score;
+                        echoPhaseBadge.textContent = `🎉 Mélodie complète (${state.melodyNotes.length} notes) réussie !`;
+
+                        setTimeout(() => {
+                            triggerFrogJump(canvas.width - 68, canvas.height * 0.71);
+                            playFrogRibbit();
+                            createBurst(canvas.width - 68, canvas.height * 0.67, '#fde047', 40);
+                        }, 260);
+
+                        if (state.score > state.bestScore) {
+                            state.bestScore = state.score;
+                            localStorage.setItem('nenuphars_fagottino_best', String(state.bestScore));
+                            bestScoreDisplay.textContent = state.bestScore;
+                        }
+                    }
+                }
+            } else {
+                state.holdTimer = Math.max(0, state.holdTimer - dt * 1.5);
+            }
+        }
+
+        function drawRiverBackground() {
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, '#0284c7');
+            grad.addColorStop(0.55, '#0ea5e9');
+            grad.addColorStop(1, '#0369a1');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.lineWidth = 2.5;
+            const shift = (performance.now() * 0.03) % 80;
+            for (let y = 175; y < canvas.height - 20; y += 36) {
+                for (let x = -80 + shift; x < canvas.width + 80; x += 80) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.quadraticCurveTo(x + 20, y - 5, x + 40, y);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.fillStyle = '#16a34a';
+            ctx.strokeStyle = '#14532d';
+            ctx.lineWidth = 3;
+
+            const leftBankOffset = state.cameraScrollPad * 75;
+            if (leftBankOffset < 130) {
+                ctx.beginPath();
+                ctx.ellipse(24 - leftBankOffset, canvas.height * 0.72, 72, canvas.height * 0.30, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            const remainingPads = Math.max(0, state.melodyNotes.length - 1 - state.cameraScrollPad);
+            const rightBankShift = Math.max(0, (remainingPads - 6) * 75);
+            if (rightBankShift < 130) {
+                ctx.beginPath();
+                ctx.ellipse(canvas.width - 24 + rightBankShift, canvas.height * 0.72, 72, canvas.height * 0.30, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            state.ripples.forEach(r => {
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, r.alpha)})`;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.ellipse(r.x, r.y, r.r * 1.4, r.r * 0.75, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+
+        function drawBassClefStaff(targetCtx, boxX, boxY, boxW, boxH, notesArray, options = {}) {
+            const {
+                activeIdx = -1,
+                completedCount = 0,
+                hideAllNotes = false,
+                holdProgress = 0,
+                titleText = '',
+                scrollNotes = 0
+            } = options;
+
+            targetCtx.save();
+
+            targetCtx.fillStyle = '#ffffff';
+            targetCtx.strokeStyle = '#10b981';
+            targetCtx.lineWidth = 3.5;
+            targetCtx.beginPath();
+            targetCtx.roundRect(boxX, boxY, boxW, boxH, 18);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            if (titleText) {
+                targetCtx.fillStyle = '#065f46';
+                targetCtx.font = '800 12px Inter, sans-serif';
+                targetCtx.textAlign = 'center';
+                targetCtx.fillText(titleText, boxX + boxW / 2, boxY + 15);
+            }
+
+            const lineSpacing = 7.5;
+            const bottomLineY = boxY + (state.hideNoteName ? 82 : 78);
+            const staffLeft = boxX + 18;
+            const staffRight = boxX + boxW - 18;
+
+            targetCtx.strokeStyle = '#334155';
+            targetCtx.lineWidth = 1.5;
+            for (let i = 0; i < 5; i++) {
+                const y = bottomLineY - i * lineSpacing;
+                targetCtx.beginPath();
+                targetCtx.moveTo(staffLeft, y);
+                targetCtx.lineTo(staffRight, y);
+                targetCtx.stroke();
+            }
+
+            const fLineY = bottomLineY - 3 * lineSpacing;
+            const clefX = staffLeft + 14;
+            targetCtx.save();
+            targetCtx.fillStyle = '#0f172a';
+            targetCtx.beginPath();
+            targetCtx.arc(clefX, fLineY, 3.5, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(clefX - 2.2, fLineY);
+            targetCtx.bezierCurveTo(clefX - 2.2, fLineY - 11.5, clefX + 16.5, fLineY - 12, clefX + 16.5, fLineY + 1.5);
+            targetCtx.bezierCurveTo(clefX + 16.5, fLineY + 13.5, clefX + 5, fLineY + 22.5, clefX - 4, fLineY + 27);
+            targetCtx.bezierCurveTo(clefX + 3, fLineY + 20.5, clefX + 12, fLineY + 12, clefX + 12, fLineY + 1.5);
+            targetCtx.bezierCurveTo(clefX + 12, fLineY - 7.8, clefX + 1.5, fLineY - 7.8, clefX + 1.5, fLineY);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            targetCtx.beginPath();
+            targetCtx.arc(clefX + 20, fLineY - lineSpacing * 0.5, 2.0, 0, Math.PI * 2);
+            targetCtx.arc(clefX + 20, fLineY + lineSpacing * 0.5, 2.0, 0, Math.PI * 2);
+            targetCtx.fill();
+            targetCtx.restore();
+
+            const tsCfg = getTimeSignatureConfig(options.timeSignature || state.timeSignature);
+            const tsX = clefX + 36;
+            const staffTopY = bottomLineY - 4 * lineSpacing;
+            targetCtx.save();
+            targetCtx.fillStyle = '#0f172a';
+            targetCtx.font = '900 14px Inter, sans-serif';
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'middle';
+            targetCtx.fillText(String(tsCfg.top), tsX, staffTopY + lineSpacing);
+            targetCtx.fillText(String(tsCfg.bottom), tsX, staffTopY + lineSpacing * 3);
+            targetCtx.restore();
+
+            const notesStart = clefX + 64;
+            const notesWidth = staffRight - notesStart - 16;
+            const count = notesArray.length;
+            const fixedStepX = 64;
+            const stepX = count > 1
+                ? Math.max(fixedStepX, notesWidth / Math.max(1, count - 1))
+                : 0;
+            const pixelShiftX = scrollNotes * stepX;
+
+            const { meta: canvasBarMeta } = computeMeasureMeta(notesArray, options.timeSignature || state.timeSignature, options.pickupBeats ?? state.pickupBeats);
+
+            notesArray.forEach((rawNote, idx) => {
+                const note = rawNote.displayName ? rawNote : createMelodyStep(rawNote.id, rawNote.rhythm, rawNote.accidental);
+                const noteX = (count === 1 ? (notesStart + staffRight) / 2 : notesStart + idx * stepX) - pixelShiftX;
+                if (noteX < clefX - 24 || noteX > staffRight + 40) return;
+
+                if (hideAllNotes && idx >= completedCount) {
+                    targetCtx.fillStyle = '#94a3b8';
+                    targetCtx.font = '800 20px Inter, sans-serif';
+                    targetCtx.textAlign = 'center';
+                    targetCtx.textBaseline = 'middle';
+                    targetCtx.fillText('?', noteX, bottomLineY - 2 * lineSpacing);
+                    return;
+                }
+
+                const noteY = bottomLineY - note.staffStep * (lineSpacing / 2);
+                const isDone = idx < completedCount;
+                const isCurrent = idx === activeIdx;
+                const rhythm = note.rhythm || 'quarter';
+
+                if (note.isRest) {
+                    const restColor = isDone ? '#10b981' : (isCurrent ? '#d97706' : '#334155');
+                    const sym = (RHYTHMS_BY_ID[rhythm] || RHYTHMS_BY_ID.rest_quarter).symbol;
+                    targetCtx.fillStyle = restColor;
+                    targetCtx.font = '800 22px serif';
+                    targetCtx.textAlign = 'center';
+                    targetCtx.textBaseline = 'middle';
+                    targetCtx.fillText(sym, noteX, bottomLineY - 2 * lineSpacing);
+                    if (!state.hideNoteName) {
+                        targetCtx.font = '700 10px Inter, sans-serif';
+                        targetCtx.fillText(note.rhythmLabel || 'Silence', noteX, boxY + boxH - 13);
+                    }
+                } else {
+                const acc = note.accidental || 'natural';
+                const isHollow = rhythm === 'half';
+                const hasDot = rhythm === 'dotted' || rhythm === 'dotted_eighth';
+                const flagCount = rhythm === 'sixteenth' ? 2 : ((rhythm === 'eighth' || rhythm === 'dotted_eighth') ? 1 : 0);
+                const stemUp = note.staffStep < 4;
+
+                let noteColor = state.bwStaff ? '#0f172a' : note.hex;
+                if (isDone) noteColor = '#10b981';
+
+                if (isCurrent) {
+                    targetCtx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+                    targetCtx.beginPath();
+                    targetCtx.arc(noteX, noteY, 17, 0, Math.PI * 2);
+                    targetCtx.fill();
+
+                    if (holdProgress > 0) {
+                        targetCtx.strokeStyle = '#f59e0b';
+                        targetCtx.lineWidth = 3;
+                        targetCtx.beginPath();
+                        targetCtx.arc(noteX, noteY, 17, -Math.PI / 2, -Math.PI / 2 + holdProgress * Math.PI * 2);
+                        targetCtx.stroke();
+                    }
+                }
+
+                targetCtx.strokeStyle = '#334155';
+                targetCtx.lineWidth = 1.5;
+                if (note.staffStep <= -2) {
+                    for (let step = -2; step >= note.staffStep; step -= 2) {
+                        const ledgerY = bottomLineY - step * (lineSpacing / 2);
+                        targetCtx.beginPath();
+                        targetCtx.moveTo(noteX - 12, ledgerY);
+                        targetCtx.lineTo(noteX + 12, ledgerY);
+                        targetCtx.stroke();
+                    }
+                }
+                if (note.staffStep >= 10) {
+                    for (let step = 10; step <= note.staffStep; step += 2) {
+                        const ledgerY = bottomLineY - step * (lineSpacing / 2);
+                        targetCtx.beginPath();
+                        targetCtx.moveTo(noteX - 12, ledgerY);
+                        targetCtx.lineTo(noteX + 12, ledgerY);
+                        targetCtx.stroke();
+                    }
+                }
+
+                if (acc === 'sharp' || acc === 'flat') {
+                    targetCtx.fillStyle = noteColor;
+                    targetCtx.font = '800 14px serif';
+                    targetCtx.textAlign = 'center';
+                    targetCtx.textBaseline = 'middle';
+                    const accSymbol = acc === 'sharp' ? '♯' : '♭';
+                    targetCtx.fillText(accSymbol, noteX - 13, noteY);
+                }
+
+                targetCtx.save();
+                targetCtx.translate(noteX, noteY);
+                targetCtx.rotate(-0.32);
+                if (isHollow) {
+                    targetCtx.fillStyle = '#ffffff';
+                    targetCtx.strokeStyle = noteColor;
+                    targetCtx.lineWidth = 2.2;
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(0, 0, 6.6, 4.6, 0, 0, Math.PI * 2);
+                    targetCtx.fill();
+                    targetCtx.stroke();
+                } else {
+                    targetCtx.fillStyle = noteColor;
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(0, 0, 6.8, 4.8, 0, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+                targetCtx.restore();
+
+                if (hasDot) {
+                    targetCtx.fillStyle = noteColor;
+                    const dotY = (note.staffStep % 2 === 0) ? noteY - lineSpacing * 0.45 : noteY;
+                    targetCtx.beginPath();
+                    targetCtx.arc(noteX + 10.5, dotY, 2.2, 0, Math.PI * 2);
+                    targetCtx.fill();
+                }
+
+                const stemX = stemUp ? noteX + 5.8 : noteX - 5.8;
+                const stemEndY = stemUp ? noteY - 22 : noteY + 22;
+
+                targetCtx.strokeStyle = noteColor;
+                targetCtx.lineWidth = 2.0;
+                targetCtx.beginPath();
+                targetCtx.moveTo(stemX, noteY + (stemUp ? -1 : 1));
+                targetCtx.lineTo(stemX, stemEndY);
+                targetCtx.stroke();
+
+                for (let f = 0; f < flagCount; f++) {
+                    const fy = stemUp ? stemEndY + f * 5.8 : stemEndY - f * 5.8;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(stemX, fy);
+                    if (stemUp) {
+                        targetCtx.bezierCurveTo(stemX + 8, fy + 3.5, stemX + 9, fy + 9.5, stemX + 3.5, fy + 13);
+                    } else {
+                        targetCtx.bezierCurveTo(stemX + 8, fy - 3.5, stemX + 9, fy - 9.5, stemX + 3.5, fy - 13);
+                    }
+                    targetCtx.stroke();
+                }
+
+                if (!state.hideNoteName) {
+                    targetCtx.fillStyle = noteColor;
+                    targetCtx.font = isCurrent ? '900 13px Inter, sans-serif' : '700 12px Inter, sans-serif';
+                    targetCtx.textAlign = 'center';
+                    targetCtx.textBaseline = 'middle';
+                    targetCtx.fillText(note.displayName, noteX, boxY + boxH - 13);
+                }
+
+                }
+
+                const mInfo = canvasBarMeta[idx];
+                if (mInfo && mInfo.isBarlineAfter) {
+                    const barX = noteX + stepX * 0.5;
+                    targetCtx.strokeStyle = '#0f172a';
+                    targetCtx.lineWidth = 2;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(barX, staffTopY);
+                    targetCtx.lineTo(barX, bottomLineY);
+                    targetCtx.stroke();
+                }
+                if (mInfo && mInfo.isFinalBar) {
+                    const barX = noteX + 22;
+                    targetCtx.strokeStyle = '#0f172a';
+                    targetCtx.lineWidth = 1.6;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(barX, staffTopY);
+                    targetCtx.lineTo(barX, bottomLineY);
+                    targetCtx.stroke();
+                    targetCtx.lineWidth = 3.5;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(barX + 5, staffTopY);
+                    targetCtx.lineTo(barX + 5, bottomLineY);
+                    targetCtx.stroke();
+                }
+            });
+
+            targetCtx.restore();
+        }
+
+        function drawLilypadsAndFrog() {
+            const pads = getLilypadPositions();
+
+            pads.forEach((pad, idx) => {
+                if (pad.x < -60 || pad.x > canvas.width + 60) return;
+                const isDone = idx < state.currentPadIdx;
+                const isDemoLit = state.phase === 'listening_demo' && state.demoHighlightIdx === idx;
+                const isCurrentTarget = state.phase === 'player_turn' && state.currentPadIdx === idx;
+                const note = state.melodyNotes[idx];
+                const radiusScale = note && note.beats >= 2 ? 1.18 : (note && note.beats <= 0.75 ? 0.88 : 1.0);
+
+                ctx.save();
+                ctx.translate(pad.x, pad.y);
+                ctx.scale(radiusScale, radiusScale);
+
+                if (isDemoLit || isCurrentTarget) {
+                    ctx.fillStyle = isDemoLit ? 'rgba(253, 224, 71, 0.55)' : 'rgba(167, 243, 208, 0.45)';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 44, 24, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = isDone ? '#4ade80' : (isDemoLit ? '#fde047' : '#22c55e');
+                ctx.strokeStyle = '#14532d';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 34, 18, 0, 0.25, Math.PI * 2 - 0.25);
+                ctx.lineTo(0, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = isDone ? '#064e3b' : '#ffffff';
+                ctx.font = '800 14px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(isDone ? '✓' : String(idx + 1), -2, 0);
+
+                ctx.restore();
+            });
+
+            const f = state.frog;
+            ctx.save();
+            ctx.translate(f.x, f.y);
+
+            ctx.fillStyle = '#65a30d';
+            ctx.strokeStyle = '#1a2e05';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 20, 16, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#bef264';
+            ctx.beginPath();
+            ctx.ellipse(3, 3, 12, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            [-7, 8].forEach(ex => {
+                ctx.fillStyle = '#84cc16';
+                ctx.beginPath();
+                ctx.arc(ex, -14, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(ex, -14, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(ex + 1, -14, 2.3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.strokeStyle = '#1a2e05';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(3, -1, 7, 0.1 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            state.particles.forEach(p => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function drawBubbleTuner() {
+            const tubeW = Math.min(340, canvas.width - 48);
+            const tubeH = 28;
+            const tubeX = (canvas.width - tubeW) / 2;
+            const tubeY = canvas.height - tubeH - 8;
+
+            ctx.save();
+
+            ctx.fillStyle = 'rgba(6, 78, 59, 0.82)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(tubeX, tubeY, tubeW, tubeH, tubeH / 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.font = '800 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('♭', tubeX + 18, tubeY + tubeH / 2);
+            ctx.fillText('♯', tubeX + tubeW - 18, tubeY + tubeH / 2);
+
+            const centerX = tubeX + tubeW / 2;
+            const centerY = tubeY + tubeH / 2;
+
+            let cents = null;
+            let noteLabel = 'Accordeur';
+            if (state.detectedMidi !== null) {
+                const nearestMidi = Math.round(state.detectedMidi);
+                cents = (state.detectedMidi - nearestMidi) * 100;
+                const pc = ((nearestMidi % 12) + 12) % 12;
+                noteLabel = state.liveAccidental === 'flat' ? CHROMATIC_FLATS[pc] : CHROMATIC_SHARPS[pc];
+            }
+
+            const isInTune = cents !== null && Math.abs(cents) <= 15;
+            const isClose = cents !== null && Math.abs(cents) <= 32;
+
+            ctx.strokeStyle = isInTune ? '#fde047' : 'rgba(255, 255, 255, 0.65)';
+            ctx.lineWidth = isInTune ? 3 : 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 11, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (isInTune) {
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 15, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            if (cents !== null) {
+                const maxTravel = tubeW / 2 - 36;
+                const clamped = Math.max(-50, Math.min(50, cents));
+                const bubbleX = centerX + (clamped / 50) * maxTravel;
+
+                ctx.fillStyle = isInTune ? '#4ade80' : (isClose ? '#facc15' : '#fb7185');
+                ctx.beginPath();
+                ctx.arc(bubbleX, centerY, 9, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.beginPath();
+                ctx.arc(bubbleX - 3, centerY - 3, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                const sign = cents > 2 ? '+' : '';
+                const statusTxt = isInTune
+                    ? `🎯 ${noteLabel} Juste !`
+                    : `${noteLabel} (${sign}${Math.round(cents)} cents)`;
+                ctx.fillStyle = isInTune ? '#fef08a' : '#ffffff';
+                ctx.font = '800 11px Inter, sans-serif';
+                ctx.fillText(statusTxt, centerX, tubeY - 8);
+            } else {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.fillText('🫧 Souffle une note pour centrer la bulle', centerX, tubeY - 8);
+            }
+
+            ctx.restore();
+        }
+
+        function gameLoop(timestamp) {
+            if (!state.lastTime) state.lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+            state.lastTime = timestamp;
+
+            updatePitchDetection();
+            if (state.micRecordMode && !composerModal.classList.contains('hidden')) {
+                handleMicDraftRecording(dt);
+            }
+            updateGame(dt);
+
+            drawRiverBackground();
+            drawLilypadsAndFrog();
+            drawParticles();
+            drawBubbleTuner();
+
+            if (state.melodyNotes.length > 0) {
+                const count = state.melodyNotes.length;
+                const boxW = Math.min(canvas.width - 28, Math.max(320, 160 + Math.min(count, 9) * 64));
+                const boxH = state.hideNoteName ? 126 : 142;
+                const boxX = (canvas.width - boxW) / 2;
+                const boxY = 8;
+
+                const hideNotes = state.memoryMode === 'memory' && state.phase === 'player_turn';
+                const currentTarget = state.melodyNotes[state.currentPadIdx];
+                const reqHold = currentTarget ? getRequiredHoldForNote(currentTarget) : 0.28;
+                const holdPct = state.phase === 'player_turn' ? Math.min(1, state.holdTimer / reqHold) : 0;
+
+                const progressSuffix = count > 8 ? ` (${Math.min(count, state.currentPadIdx + 1)}/${count})` : '';
+
+                drawBassClefStaff(ctx, boxX, boxY, boxW, boxH, state.melodyNotes, {
+                    activeIdx: state.phase === 'listening_demo' ? state.demoHighlightIdx : (state.phase === 'player_turn' ? state.currentPadIdx : -1),
+                    completedCount: state.phase === 'player_turn' ? state.currentPadIdx : 0,
+                    hideAllNotes: hideNotes,
+                    holdProgress: holdPct,
+                    scrollNotes: state.cameraScrollPad,
+                    timeSignature: state.timeSignature,
+                pickupBeats: state.pickupBeats,
+                    pickupBeats: state.pickupBeats,
+                    titleText: `🎶 ${state.currentMelodyTitle} (${state.timeSignature})${progressSuffix}`
+                });
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        const composerModal = document.getElementById('composer-modal');
+        const composerStaffGrid = document.getElementById('composer-staff-grid');
+        const composerNoteStrip = document.getElementById('composer-note-strip');
+        const draftCountText = document.getElementById('draft-count-text');
+        const savedMelodiesList = document.getElementById('saved-melodies-list');
+        const melodyTitleInput = document.getElementById('melody-title-input');
+
+        function persistSavedMelodies() {
+            try {
+                localStorage.setItem(STORAGE_KEY_MELODIES, JSON.stringify(state.savedMelodies));
+            } catch (e) {}
+            savedCountBadge.textContent = String(state.savedMelodies.length);
+        }
+
+        let selectedDraftIdx = -1;
+
+        function getBeatWidthPx(beats) {
+            const b = Math.max(0.25, Number(beats) || 1);
+            return Math.max(46, Math.min(180, b * 68));
+        }
+
+        function createScrollingScoreSVG(notesArray) {
+            const { cfg, meta } = computeMeasureMeta(notesArray, state.timeSignature, state.pickupBeats);
+            const lineSpacing = 8;
+            const bottomLineY = 78;
+            const staffTopY = bottomLineY - 4 * lineSpacing;
+            const h = 122;
+
+            const clefAreaW = 104;
+            const endPadW = 54;
+
+            // Compute X positions from cumulative beats so measures never split and spacing is proportional
+            const layout = [];
+            let cursorX = clefAreaW + 24;
+            const barlines = [];
+
+            notesArray.forEach((rawNote, i) => {
+                const note = rawNote.displayName ? rawNote : createMelodyStep(rawNote.id, rawNote.rhythm, rawNote.accidental);
+                const beats = note.beats || 1;
+                const slotW = getBeatWidthPx(beats);
+                const x = cursorX + slotW * 0.42;
+                const mInfo = meta[i] || { measureIdx: 0, isBarlineAfter: false, isFinalBar: false };
+
+                layout.push({ note, x, slotW, mInfo, idx: i });
+                cursorX += slotW;
+
+                if (mInfo.isBarlineAfter) {
+                    const barX = cursorX + 10;
+                    barlines.push({ x: barX, measureNum: mInfo.measureIdx + 1, final: false });
+                    cursorX += 24;
+                }
+                if (mInfo.isFinalBar) {
+                    const barX = cursorX + 12;
+                    barlines.push({ x: barX, measureNum: mInfo.measureIdx + 1, final: true });
+                    cursorX += 28;
+                }
+            });
+
+            const totalW = Math.max(760, cursorX + endPadW);
+            const staffLeft = 12;
+            const staffRight = totalW - 12;
+
+            let svg = `<svg id="composer-score-svg" viewBox="0 0 ${totalW} ${h}" width="${totalW}" height="${h}" class="h-[122px] w-auto min-w-full bg-white border-2 border-emerald-200 rounded-xl block">`;
+
+            // 5 lines of bass clef staff
+            for (let i = 0; i < 5; i++) {
+                const y = bottomLineY - i * lineSpacing;
+                svg += `<line x1="${staffLeft}" y1="${y}" x2="${staffRight}" y2="${y}" stroke="#334155" stroke-width="1.4" />`;
+            }
+
+            // Clef de Fa
+            const fLineY = bottomLineY - 3 * lineSpacing;
+            svg += `<text x="${staffLeft + 8}" y="${fLineY + 12}" font-size="38" fill="#0f172a" font-family="serif">𝄢</text>`;
+
+            // Chiffrage de mesure
+            const tsX = staffLeft + 54;
+            svg += `<text x="${tsX}" y="${staffTopY + lineSpacing + 4}" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">${cfg.top}</text>`;
+            svg += `<text x="${tsX}" y="${staffTopY + lineSpacing * 3 + 4}" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">${cfg.bottom}</text>`;
+
+            // Indication de levée si active
+            if ((state.pickupBeats || 0) > 0) {
+                svg += `<text x="${clefAreaW + 24}" y="15" font-size="10" font-weight="800" fill="#0e7490">Levée ${state.pickupBeats} t.</text>`;
+            }
+
+            // Numéros de mesure au-dessus de la portée
+            const seenMeasures = new Set();
+            layout.forEach(item => {
+                const mNum = item.mInfo.measureIdx + 1;
+                if (!seenMeasures.has(mNum)) {
+                    seenMeasures.add(mNum);
+                    const labelX = (item.idx === 0 && (state.pickupBeats || 0) > 0) ? item.x + 48 : item.x - 8;
+                    svg += `<text x="${labelX}" y="15" font-size="10" font-weight="800" fill="#047857">M${mNum}</text>`;
+                }
+            });
+
+            if (layout.length === 0) {
+                svg += `<text x="${totalW / 2}" y="20" font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">Partition défilante : clique sur une note ou un silence ci-dessous pour composer...</text>`;
+            }
+
+            // Notes & silences
+            layout.forEach(item => {
+                const { note, x, idx } = item;
+                const y = bottomLineY - note.staffStep * (lineSpacing / 2);
+                const rhythm = note.rhythm || 'quarter';
+                const acc = note.accidental || 'natural';
+                const isSelected = idx === selectedDraftIdx;
+
+                if (isSelected) {
+                    svg += `<rect x="${x - 18}" y="${staffTopY - 12}" width="36" height="${bottomLineY - staffTopY + 24}" rx="8" fill="rgba(245, 158, 11, 0.18)" stroke="#d97706" stroke-width="1.5" />`;
+                }
+
+                if (note.isRest) {
+                    const sym = (RHYTHMS_BY_ID[rhythm] || RHYTHMS_BY_ID.rest_quarter).symbol;
+                    svg += `<g class="composer-event-node cursor-pointer" data-idx="${idx}">`;
+                    svg += `<rect x="${x - 16}" y="${staffTopY - 8}" width="32" height="${bottomLineY - staffTopY + 16}" fill="transparent" />`;
+                    svg += `<text x="${x}" y="${bottomLineY - 2 * lineSpacing + 7}" font-size="22" font-weight="800" fill="${isSelected ? '#b45309' : '#334155'}" text-anchor="middle">${sym}</text>`;
+                    if (!state.hideNoteName) {
+                        svg += `<text x="${x}" y="${h - 9}" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">${note.rhythmLabel || 'Silence'}</text>`;
+                    }
+                    svg += `</g>`;
+                } else {
+                    const isHollow = rhythm === 'half';
+                    const hasDot = rhythm === 'dotted' || rhythm === 'dotted_eighth';
+                    const flagCount = rhythm === 'sixteenth' ? 2 : ((rhythm === 'eighth' || rhythm === 'dotted_eighth') ? 1 : 0);
+                    const stemUp = note.staffStep < 4;
+                    const color = isSelected ? '#b45309' : (state.bwStaff ? '#0f172a' : note.hex);
+
+                    svg += `<g class="composer-event-node cursor-pointer" data-idx="${idx}">`;
+                    svg += `<rect x="${x - 16}" y="${staffTopY - 10}" width="32" height="${bottomLineY - staffTopY + 20}" fill="transparent" />`;
+
+                    if (note.staffStep <= -2) {
+                        for (let step = -2; step >= note.staffStep; step -= 2) {
+                            const ly = bottomLineY - step * (lineSpacing / 2);
+                            svg += `<line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" stroke="#334155" stroke-width="1.4" />`;
+                        }
+                    }
+                    if (note.staffStep >= 10) {
+                        for (let step = 10; step <= note.staffStep; step += 2) {
+                            const ly = bottomLineY - step * (lineSpacing / 2);
+                            svg += `<line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" stroke="#334155" stroke-width="1.4" />`;
+                        }
+                    }
+
+                    if (acc === 'sharp' || acc === 'flat') {
+                        svg += `<text x="${x - 14}" y="${y + 5}" font-size="15" font-weight="800" fill="${color}" text-anchor="middle">${acc === 'sharp' ? '♯' : '♭'}</text>`;
+                    }
+
+                    svg += `<ellipse cx="${x}" cy="${y}" rx="6.8" ry="4.8" transform="rotate(-18 ${x} ${y})" fill="${isHollow ? '#ffffff' : color}" stroke="${color}" stroke-width="${isHollow ? 2.2 : 0}" />`;
+
+                    if (hasDot) {
+                        const dotY = (note.staffStep % 2 === 0) ? y - lineSpacing * 0.45 : y;
+                        svg += `<circle cx="${x + 11}" cy="${dotY}" r="2.2" fill="${color}" />`;
+                    }
+
+                    const stemX = stemUp ? x + 5.8 : x - 5.8;
+                    const stemEndY = stemUp ? y - 22 : y + 22;
+                    svg += `<line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemEndY}" stroke="${color}" stroke-width="2" />`;
+                    for (let f = 0; f < flagCount; f++) {
+                        const fy = stemUp ? stemEndY + f * 5.8 : stemEndY - f * 5.8;
+                        const path = stemUp
+                            ? `M ${stemX} ${fy} C ${stemX + 8} ${fy + 3.5}, ${stemX + 9} ${fy + 9.5}, ${stemX + 3.5} ${fy + 13}`
+                            : `M ${stemX} ${fy} C ${stemX + 8} ${fy - 3.5}, ${stemX + 9} ${fy - 9.5}, ${stemX + 3.5} ${fy - 13}`;
+                        svg += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" />`;
+                    }
+
+                    if (!state.hideNoteName) {
+                        svg += `<text x="${x}" y="${h - 9}" font-size="11" font-weight="800" fill="${color}" text-anchor="middle">${note.displayName}</text>`;
+                    }
+                    svg += `</g>`;
+                }
+            });
+
+            // Barres de mesure (jamais coupées)
+            barlines.forEach(bl => {
+                if (bl.final) {
+                    svg += `<line x1="${bl.x}" y1="${staffTopY}" x2="${bl.x}" y2="${bottomLineY}" stroke="#0f172a" stroke-width="1.5" />`;
+                    svg += `<line x1="${bl.x + 5}" y1="${staffTopY}" x2="${bl.x + 5}" y2="${bottomLineY}" stroke="#0f172a" stroke-width="3.2" />`;
+                } else {
+                    svg += `<line x1="${bl.x}" y1="${staffTopY}" x2="${bl.x}" y2="${bottomLineY}" stroke="#0f172a" stroke-width="1.8" />`;
+                }
+            });
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        function renderComposerNoteStrip() {
+            composerNoteStrip.innerHTML = '';
+            if (state.draftNotes.length === 0) {
+                composerNoteStrip.innerHTML = '<span class="text-[11px] font-bold text-slate-400 italic">Aucune note dans la liste</span>';
+                return;
+            }
+
+            state.draftNotes.forEach((note, idx) => {
+                const sym = (RHYTHMS_BY_ID[note.rhythm] || RHYTHMS_BY_ID.quarter).symbol;
+                const isSel = idx === selectedDraftIdx;
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = isSel
+                    ? 'shrink-0 bg-amber-200 border-2 border-amber-500 rounded-lg px-2 py-0.5 text-[11px] font-extrabold text-amber-950 cursor-pointer flex items-center gap-1'
+                    : 'shrink-0 bg-white hover:bg-amber-50 border border-slate-300 hover:border-amber-400 rounded-lg px-2 py-0.5 text-[11px] font-extrabold text-slate-800 cursor-pointer flex items-center gap-1';
+                chip.title = `Clic: écouter/sélectionner • Shift+Clic: supprimer`;
+                chip.innerHTML = `<span class="text-slate-400">#${idx + 1}</span><span>${note.displayName}${sym}</span>`;
+                chip.addEventListener('click', (e) => {
+                    if (e.shiftKey) {
+                        state.draftNotes.splice(idx, 1);
+                        if (selectedDraftIdx >= state.draftNotes.length) selectedDraftIdx = state.draftNotes.length - 1;
+                        renderComposerStaff();
+                        return;
+                    }
+                    selectedDraftIdx = idx;
+                    if (!note.isRest) playSynthNote(getSoundingMidi(note), 0.3);
+                    renderComposerStaff();
+                });
+                composerNoteStrip.appendChild(chip);
+            });
+        }
+
+        function renderComposerStaff() {
+            composerStaffGrid.innerHTML = createScrollingScoreSVG(state.draftNotes);
+
+            composerStaffGrid.querySelectorAll('.composer-event-node').forEach(nodeEl => {
+                nodeEl.addEventListener('click', (e) => {
+                    const idx = parseInt(nodeEl.dataset.idx || '-1', 10);
+                    if (idx < 0 || idx >= state.draftNotes.length) return;
+                    if (e.shiftKey) {
+                        state.draftNotes.splice(idx, 1);
+                        if (selectedDraftIdx >= state.draftNotes.length) selectedDraftIdx = state.draftNotes.length - 1;
+                        renderComposerStaff();
+                        return;
+                    }
+                    selectedDraftIdx = idx;
+                    const n = state.draftNotes[idx];
+                    if (n && !n.isRest) playSynthNote(getSoundingMidi(n), 0.3);
+                    renderComposerStaff();
+                });
+            });
+
+            draftCountText.textContent = `${state.draftNotes.length} / ${MAX_MELODY_NOTES} notes ajoutées`;
+            renderComposerNoteStrip();
+            composerStaffGrid.scrollLeft = composerStaffGrid.scrollWidth;
+        }
+
+        function addNoteToDraft(noteId, rhythmId = state.selectedDraftRhythm, accidentalId = state.selectedDraftAccidental) {
+            if (state.draftNotes.length >= MAX_MELODY_NOTES) return;
+            const stepObj = createMelodyStep(noteId, rhythmId, accidentalId);
+            state.draftNotes.push(stepObj);
+            playSynthNote(getSoundingMidi(stepObj), Math.max(0.18, (stepObj.beats || 1) * 0.35));
+            renderComposerStaff();
+        }
+
+        function renderAccidentalSelector() {
+            const container = document.getElementById('accidental-selector-buttons');
+            container.innerHTML = '';
+            ACCIDENTALS.forEach(acc => {
+                const isSelected = state.selectedDraftAccidental === acc.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isSelected
+                    ? 'toy-btn bg-amber-600 text-white font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-amber-200 shadow cursor-pointer flex items-center gap-1'
+                    : 'toy-btn bg-white hover:bg-amber-100 text-amber-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-amber-200 cursor-pointer flex items-center gap-1';
+                btn.innerHTML = `<span class="text-sm leading-none">${acc.symbol}</span><span>${acc.label}</span>`;
+                btn.addEventListener('click', () => {
+                    state.selectedDraftAccidental = acc.id;
+                    renderAccidentalSelector();
+                    renderComposerNoteButtons();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderRhythmSelector() {
+            const container = document.getElementById('rhythm-selector-buttons');
+            container.innerHTML = '';
+            RHYTHMS.forEach(r => {
+                const isSelected = state.selectedDraftRhythm === r.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isSelected
+                    ? 'toy-btn bg-indigo-600 text-white font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-indigo-200 shadow cursor-pointer flex items-center gap-1'
+                    : 'toy-btn bg-white hover:bg-indigo-100 text-indigo-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-indigo-200 cursor-pointer flex items-center gap-1';
+                btn.innerHTML = `<span class="text-sm leading-none">${r.symbol}</span><span>${r.label}</span>`;
+                btn.addEventListener('click', () => {
+                    state.selectedDraftRhythm = r.id;
+                    renderRhythmSelector();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderComposerNoteButtons() {
+            const container = document.getElementById('composer-note-buttons');
+            container.innerHTML = '';
+            NOTES.forEach(note => {
+                const previewStep = createMelodyStep(note.id, 'quarter', state.selectedDraftAccidental);
+                const subTag = note.band === 'aigu' ? 'aigu' : (note.band === 'grave' ? 'grave' : 'portée');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `toy-btn ${note.bgClass} text-white font-display font-bold py-2 px-1 rounded-xl border-2 border-white shadow flex flex-col items-center justify-center cursor-pointer leading-tight`;
+                btn.innerHTML = `
+                    <span class="text-xs sm:text-sm">${previewStep.displayName}</span>
+                    <span class="text-[10px] opacity-90">${subTag}</span>
+                `;
+                btn.addEventListener('click', () => addNoteToDraft(note.id));
+                container.appendChild(btn);
+            });
+        }
+
+        function handleMicDraftRecording(dt) {
+            if (state.draftNotes.length >= MAX_MELODY_NOTES) return;
+            if (state.detectedMidi === null) {
+                state.micRecordHoldTimer = 0;
+                state.micRecordWaitSilence = false;
+                return;
+            }
+            if (state.micRecordWaitSilence) return;
+
+            let bestNote = null;
+            let bestDist = 999;
+            NOTES.forEach(n => {
+                const candidate = createMelodyStep(n.id, state.selectedDraftRhythm, state.selectedDraftAccidental);
+                const expected = getSoundingMidi(candidate);
+                const diff = state.anyOctave
+                    ? Math.min(((state.detectedMidi - expected) % 12 + 12) % 12, 12 - (((state.detectedMidi - expected) % 12 + 12) % 12))
+                    : Math.abs(state.detectedMidi - expected);
+                if (diff < bestDist) {
+                    bestDist = diff;
+                    bestNote = n;
+                }
+            });
+
+            if (bestNote && bestDist <= 0.42) {
+                state.micRecordHoldTimer += dt;
+                if (state.micRecordHoldTimer >= 0.42) {
+                    state.micRecordHoldTimer = 0;
+                    state.micRecordWaitSilence = true;
+                    addNoteToDraft(bestNote.id);
+                }
+            } else {
+                state.micRecordHoldTimer = 0;
+            }
+        }
+
+        function renderSavedMelodiesList() {
+            savedMelodiesList.innerHTML = '';
+            if (state.savedMelodies.length === 0) {
+                savedMelodiesList.innerHTML = `
+                    <p class="text-xs font-bold text-slate-400 italic py-2 text-center">
+                        Aucune mélodie personnelle enregistrée pour l'instant. Compose la tienne ci-dessus !
+                    </p>
+                `;
+                return;
+            }
+
+            state.savedMelodies.forEach(mel => {
+                const steps = normalizeStoredSteps(mel);
+                const previewText = steps.slice(0, 10).map(s => {
+                    const sym = (RHYTHMS_BY_ID[s.rhythm] || RHYTHMS_BY_ID.quarter).symbol;
+                    return `${s.displayName}${sym}`;
+                }).join(' ') + (steps.length > 10 ? ` … (${steps.length} notes)` : '');
+
+                const row = document.createElement('div');
+                row.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div>
+                        <div class="font-display font-bold text-sm text-slate-800">${mel.title}</div>
+                        <div class="text-xs font-bold text-emerald-700">${previewText}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" class="play-saved-btn toy-btn bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">
+                            ▶️ Jouer
+                        </button>
+                        <button type="button" class="edit-saved-btn toy-btn bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border border-amber-300 cursor-pointer" title="Charger dans l'éditeur">
+                            ✏️
+                        </button>
+                        <button type="button" class="del-saved-btn toy-btn bg-rose-100 hover:bg-rose-200 text-rose-700 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border border-rose-300 cursor-pointer" title="Supprimer">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('.play-saved-btn').addEventListener('click', () => {
+                    state.activeCustomMelodyId = mel.id;
+                    closeComposerModal();
+                    if (state.gameState !== 'playing') {
+                        startGame();
+                    } else {
+                        startNewRiverCrossing();
+                    }
+                });
+
+                row.querySelector('.edit-saved-btn').addEventListener('click', () => {
+                    melodyTitleInput.value = mel.title;
+                    state.draftNotes = steps;
+                    renderComposerStaff();
+                });
+
+                row.querySelector('.del-saved-btn').addEventListener('click', () => {
+                    state.savedMelodies = state.savedMelodies.filter(item => item.id !== mel.id);
+                    persistSavedMelodies();
+                    renderSavedMelodiesList();
+                });
+
+                savedMelodiesList.appendChild(row);
+            });
+        }
+
+        function openComposerModal() {
+            clearDemoTimers();
+            const cTs = document.getElementById('composer-time-signature-select');
+            if (cTs) cTs.value = state.timeSignature;
+            const cPu = document.getElementById('composer-pickup-select');
+            if (cPu) cPu.value = String(state.pickupBeats);
+            renderAccidentalSelector();
+            renderRhythmSelector();
+            renderComposerNoteButtons();
+            renderComposerStaff();
+            renderSavedMelodiesList();
+            composerModal.classList.remove('hidden');
+        }
+
+        function closeComposerModal() {
+            state.micRecordMode = false;
+            document.getElementById('mic-record-label').textContent = 'Saisir au micro : OFF';
+            document.getElementById('toggle-mic-record-btn').classList.remove('bg-rose-500', 'text-white');
+            document.getElementById('toggle-mic-record-btn').classList.add('bg-rose-100', 'text-rose-800');
+            composerModal.classList.add('hidden');
+        }
+
+        document.getElementById('close-mic-alert-btn').addEventListener('click', () => {
+            document.getElementById('mic-alert').classList.add('hidden');
+        });
+        document.getElementById('toggle-mic-btn').addEventListener('click', toggleMicrophone);
+        document.getElementById('start-game-btn').addEventListener('click', startGame);
+        document.getElementById('start-composer-btn').addEventListener('click', openComposerModal);
+        document.getElementById('open-composer-btn').addEventListener('click', openComposerModal);
+        document.getElementById('close-composer-btn').addEventListener('click', closeComposerModal);
+
+        document.querySelectorAll('.live-acc-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.liveAccidental = btn.dataset.acc;
+                syncAccidentalButtons();
+                renderPianoKeys();
+            });
+        });
+
+        document.getElementById('replay-echo-btn').addEventListener('click', () => {
+            if (state.gameState === 'playing' && state.melodyNotes.length > 0) {
+                playEchoDemonstration();
+            }
+        });
+
+        document.getElementById('scroll-score-left-btn').addEventListener('click', () => {
+            composerStaffGrid.scrollLeft = Math.max(0, composerStaffGrid.scrollLeft - 260);
+        });
+        document.getElementById('scroll-score-right-btn').addEventListener('click', () => {
+            composerStaffGrid.scrollLeft = Math.min(composerStaffGrid.scrollWidth, composerStaffGrid.scrollLeft + 260);
+        });
+
+        document.getElementById('undo-note-btn').addEventListener('click', () => {
+            state.draftNotes.pop();
+            renderComposerStaff();
+        });
+
+        document.getElementById('clear-draft-btn').addEventListener('click', () => {
+            state.draftNotes = [];
+            renderComposerStaff();
+        });
+
+        document.getElementById('preview-draft-btn').addEventListener('click', () => {
+            if (state.draftNotes.length === 0) return;
+            ensureAudioContext();
+            const secPerBeat = 60 / state.bpm;
+            let elapsedMs = 0;
+            state.draftNotes.forEach(note => {
+                const durSec = (note.beats || 1) * secPerBeat;
+                setTimeout(() => playSynthNote(getSoundingMidi(note), Math.max(0.14, durSec * 0.88)), elapsedMs);
+                elapsedMs += durSec * 1000;
+            });
+        });
+
+        document.getElementById('toggle-mic-record-btn').addEventListener('click', async () => {
+            if (!state.isListening) {
+                await toggleMicrophone();
+            }
+            state.micRecordMode = !state.micRecordMode;
+            const btn = document.getElementById('toggle-mic-record-btn');
+            const label = document.getElementById('mic-record-label');
+            if (state.micRecordMode) {
+                label.textContent = 'Saisir au micro : ON';
+                btn.classList.remove('bg-rose-100', 'text-rose-800');
+                btn.classList.add('bg-rose-500', 'text-white');
+            } else {
+                label.textContent = 'Saisir au micro : OFF';
+                btn.classList.remove('bg-rose-500', 'text-white');
+                btn.classList.add('bg-rose-100', 'text-rose-800');
+            }
+        });
+
+        document.getElementById('save-melody-btn').addEventListener('click', () => {
+            if (state.draftNotes.length === 0) return;
+            const title = melodyTitleInput.value.trim() || `Mélodie #${state.savedMelodies.length + 1}`;
+            const newEntry = {
+                id: 'custom_' + Date.now(),
+                title,
+                timeSignature: state.timeSignature,
+                steps: state.draftNotes.map(n => ({
+                    noteId: n.id,
+                    rhythm: n.rhythm || 'quarter',
+                    accidental: n.accidental || 'natural'
+                }))
+            };
+            state.savedMelodies.unshift(newEntry);
+            persistSavedMelodies();
+            renderSavedMelodiesList();
+            melodyTitleInput.value = '';
+            state.draftNotes = [];
+            renderComposerStaff();
+        });
+
+        document.getElementById('export-melodies-btn').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state.savedMelodies, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mes_melodies_fagottino.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('import-melodies-input').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const imported = JSON.parse(String(reader.result));
+                    if (Array.isArray(imported)) {
+                        imported.forEach(item => {
+                            if (item && typeof item.title === 'string' && (Array.isArray(item.steps) || Array.isArray(item.noteIds))) {
+                                const steps = Array.isArray(item.steps)
+                                    ? item.steps
+                                        .filter(s => s && NOTES_BY_ID[s.noteId])
+                                        .map(s => ({
+                                            noteId: s.noteId,
+                                            rhythm: RHYTHMS_BY_ID[s.rhythm] ? s.rhythm : 'quarter',
+                                            accidental: ACCIDENTALS_BY_ID[s.accidental] ? s.accidental : 'natural'
+                                        }))
+                                    : item.noteIds.filter(id => NOTES_BY_ID[id]).map(id => ({ noteId: id, rhythm: 'quarter', accidental: 'natural' }));
+                                if (steps.length > 0) {
+                                    state.savedMelodies.push({
+                                        id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                                        title: item.title,
+                                        timeSignature: TIME_SIGNATURES[item.timeSignature] ? item.timeSignature : '4/4',
+                                        steps: steps.slice(0, MAX_MELODY_NOTES)
+                                    });
+                                }
+                            }
+                        });
+                        persistSavedMelodies();
+                        renderSavedMelodiesList();
+                    }
+                } catch (err) {}
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        document.getElementById('instrument-select').addEventListener('change', (e) => {
+            state.instrumentMode = e.target.value;
+            renderPianoKeys();
+        });
+
+        diapasonSelect.addEventListener('change', (e) => {
+            state.diapasonHz = parseInt(e.target.value, 10) || 442;
+            localStorage.setItem('fagottino_diapason_hz', String(state.diapasonHz));
+        });
+
+        document.getElementById('melody-source-select').addEventListener('change', (e) => {
+            state.melodySource = e.target.value;
+            if (state.gameState === 'playing') startNewRiverCrossing();
+        });
+
+        document.getElementById('time-signature-select').addEventListener('change', (e) => {
+            state.timeSignature = TIME_SIGNATURES[e.target.value] ? e.target.value : '4/4';
+            const cTs = document.getElementById('composer-time-signature-select');
+            if (cTs) cTs.value = state.timeSignature;
+            if (!composerModal.classList.contains('hidden')) renderComposerStaff();
+            if (state.gameState === 'playing') playEchoDemonstration();
+        });
+
+        document.getElementById('composer-time-signature-select').addEventListener('change', (e) => {
+            state.timeSignature = TIME_SIGNATURES[e.target.value] ? e.target.value : '4/4';
+            const mTs = document.getElementById('time-signature-select');
+            if (mTs) mTs.value = state.timeSignature;
+            renderComposerStaff();
+        });
+
+        document.getElementById('pickup-select').addEventListener('change', (e) => {
+            state.pickupBeats = parseFloat(e.target.value) || 0;
+            const cPu = document.getElementById('composer-pickup-select');
+            if (cPu) cPu.value = String(state.pickupBeats);
+            if (!composerModal.classList.contains('hidden')) renderComposerStaff();
+            if (state.gameState === 'playing') playEchoDemonstration();
+        });
+
+        document.getElementById('composer-pickup-select').addEventListener('change', (e) => {
+            state.pickupBeats = parseFloat(e.target.value) || 0;
+            const mPu = document.getElementById('pickup-select');
+            if (mPu) mPu.value = String(state.pickupBeats);
+            renderComposerStaff();
+        });
+
+        document.getElementById('bpm-select').addEventListener('change', (e) => {
+            state.bpm = parseInt(e.target.value, 10) || 84;
+            if (state.gameState === 'playing') playEchoDemonstration();
+        });
+
+        document.getElementById('memory-mode-select').addEventListener('change', (e) => {
+            state.memoryMode = e.target.value;
+        });
+
+        document.getElementById('hide-note-name-checkbox').addEventListener('change', (e) => {
+            state.hideNoteName = e.target.checked;
+            if (!composerModal.classList.contains('hidden')) renderComposerStaff();
+        });
+
+        document.getElementById('bw-staff-checkbox').addEventListener('change', (e) => {
+            state.bwStaff = e.target.checked;
+            if (!composerModal.classList.contains('hidden')) renderComposerStaff();
+        });
+
+        document.getElementById('any-octave-checkbox').addEventListener('change', (e) => {
+            state.anyOctave = e.target.checked;
+        });
+
+        document.getElementById('no-accidentals-checkbox').addEventListener('change', (e) => {
+            state.noAccidentals = e.target.checked;
+            if (state.gameState === 'playing') {
+                startNewRiverCrossing();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvas();
+            requestAnimationFrame(gameLoop);
+        });
+    </script>
+</body>
+</html>
