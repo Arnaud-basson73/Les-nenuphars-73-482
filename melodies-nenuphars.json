@@ -1,5 +1,459 @@
 [
   {
+    "id": "custom_1797518944633",
+    "title": "pirates debut",
+    "steps": [
+      {
+        "noteId": "A2",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "C3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "C3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      }
+    ]
+  },
+  {
+    "id": "custom_1797519253770",
+    "title": "pirate suite",
+    "steps": [
+      {
+        "noteId": "A2",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "C3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "A3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "B3",
+        "rhythm": "quarter",
+        "accidental": "flat"
+      },
+      {
+        "noteId": "B3",
+        "rhythm": "quarter",
+        "accidental": "flat"
+      },
+      {
+        "noteId": "A3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "A3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "A3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      }
+    ]
+  },
+  {
+    "id": "custom_1797519469935",
+    "title": "star wars debut",
+    "steps": [
+      {
+        "noteId": "C3",
+        "rhythm": "half",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "half",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "C4",
+        "rhythm": "half",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "half",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "C4",
+        "rhythm": "half",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "half",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "half",
+        "accidental": "natural"
+      }
+    ]
+  },
+  {
+    "id": "custom_1797519694850",
+    "title": "star wars suite",
+    "steps": [
+      {
+        "noteId": "G2",
+        "rhythm": "dotted",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G2",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "A2",
+        "rhythm": "dotted",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "A2",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "C3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "C3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "A2",
+        "rhythm": "sixteenth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "B2",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G2",
+        "rhythm": "dotted",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G2",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "A2",
+        "rhythm": "dotted",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "A2",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "F3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "E3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "C3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "G3",
+        "rhythm": "eighth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "sixteenth",
+        "accidental": "natural"
+      },
+      {
+        "noteId": "D3",
+        "rhythm": "quarter",
+        "accidental": "natural"
+      }
+    ]
+  },
+  {
     "id": "custom_1797519820254",
     "title": "ah vous dirais je",
     "steps": [
@@ -215,460 +669,6 @@
       },
       {
         "noteId": "G2",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      }
-    ]
-  },
-  {
-    "id": "custom_1797519694850",
-    "title": "star wars suite",
-    "steps": [
-      {
-        "noteId": "G2",
-        "rhythm": "dotted",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G2",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "A2",
-        "rhythm": "dotted",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "A2",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "C3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "C3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "A2",
-        "rhythm": "sixteenth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "B2",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G2",
-        "rhythm": "dotted",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G2",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "A2",
-        "rhythm": "dotted",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "A2",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "C3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "sixteenth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      }
-    ]
-  },
-  {
-    "id": "custom_1797519469935",
-    "title": "star wars debut",
-    "steps": [
-      {
-        "noteId": "C3",
-        "rhythm": "half",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "half",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "C4",
-        "rhythm": "half",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "half",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "C4",
-        "rhythm": "half",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "half",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "half",
-        "accidental": "natural"
-      }
-    ]
-  },
-  {
-    "id": "custom_1797519253770",
-    "title": "pirate suite",
-    "steps": [
-      {
-        "noteId": "A2",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "C3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "A3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "B3",
-        "rhythm": "quarter",
-        "accidental": "flat"
-      },
-      {
-        "noteId": "B3",
-        "rhythm": "quarter",
-        "accidental": "flat"
-      },
-      {
-        "noteId": "A3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "A3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "A3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      }
-    ]
-  },
-  {
-    "id": "custom_1797518944633",
-    "title": "pirates debut",
-    "steps": [
-      {
-        "noteId": "A2",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "C3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "F3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "G3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "E3",
-        "rhythm": "quarter",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "C3",
-        "rhythm": "eighth",
-        "accidental": "natural"
-      },
-      {
-        "noteId": "D3",
         "rhythm": "quarter",
         "accidental": "natural"
       }
