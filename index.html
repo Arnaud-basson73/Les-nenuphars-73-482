@@ -1,3 +1,20 @@
+Voici votre fichier `index.html` complet et mis à jour.
+
+### Ce qui a été ajouté / corrigé :
+
+* **Chargement automatique de `melodies-nenuphars.json`** au démarrage via `hydrateDefaultMelodiesFromRepo()`, avec fusion sans doublon dans `localStorage` et repli silencieux si le fichier n’est pas encore présent.
+
+
+* **Initialisation de `pickupBeats: 0`** dans `state` et sauvegarde de la levée dans `save-melody-btn`.
+
+
+* **Suppression de la ligne en double** `pickupBeats: state.pickupBeats,` dans `gameLoop`.
+
+
+
+Pensez bien à placer votre fichier **`melodies-nenuphars.json`** (sans espace dans le nom) à la racine de votre dépôt GitHub, juste à côté de `index.html`.
+
+```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -491,7 +508,7 @@
                 id: 'builtin_1',
                 title: 'Montée jusqu\'au Mi aigu',
                 timeSignature: '4/4',
-            pickupBeats: 0,
+                pickupBeats: 0,
                 steps: [
                     { noteId: 'C3', accidental: 'natural', rhythm: 'quarter' },
                     { noteId: 'E3', accidental: 'natural', rhythm: 'quarter' },
@@ -504,6 +521,7 @@
                 id: 'builtin_2',
                 title: 'Jeu de Fa♯ et Si♭',
                 timeSignature: '4/4',
+                pickupBeats: 0,
                 steps: [
                     { noteId: 'F3', accidental: 'sharp',   rhythm: 'quarter' },
                     { noteId: 'G3', accidental: 'natural', rhythm: 'quarter' },
@@ -516,6 +534,7 @@
                 id: 'builtin_3',
                 title: 'Élan pointé vers Mi4',
                 timeSignature: '3/4',
+                pickupBeats: 0,
                 steps: [
                     { noteId: 'G3', accidental: 'natural', rhythm: 'dotted' },
                     { noteId: 'A3', accidental: 'natural', rhythm: 'eighth' },
@@ -527,6 +546,7 @@
                 id: 'builtin_4',
                 title: 'Valse des altérations',
                 timeSignature: '6/8',
+                pickupBeats: 0,
                 steps: [
                     { noteId: 'D3', accidental: 'natural', rhythm: 'quarter' },
                     { noteId: 'E3', accidental: 'flat',    rhythm: 'quarter' },
@@ -586,6 +606,28 @@
             }
         }
 
+        async function hydrateDefaultMelodiesFromRepo() {
+            try {
+                const res = await fetch('./melodies-nenuphars.json', { cache: 'no-store' });
+                if (!res.ok) return;
+                const repoMelodies = await res.json();
+                if (!Array.isArray(repoMelodies)) return;
+
+                const existingIds = new Set(state.savedMelodies.map(m => m.id));
+                const additions = repoMelodies.filter(m => m && m.id && !existingIds.has(m.id));
+                if (additions.length > 0) {
+                    state.savedMelodies = [...additions, ...state.savedMelodies];
+                    persistSavedMelodies();
+                    savedCountBadge.textContent = String(state.savedMelodies.length);
+                    if (!composerModal.classList.contains('hidden')) {
+                        renderSavedMelodiesList();
+                    }
+                }
+            } catch (e) {
+                // Repli silencieux sur localStorage / BUILTIN_MELODIES
+            }
+        }
+
         const state = {
             audioCtx: null,
             analyser: null,
@@ -604,6 +646,7 @@
             instrumentMode: 'G',
             melodySource: 'all',
             timeSignature: '4/4',
+            pickupBeats: 0,
             bpm: 84,
             memoryMode: 'read',
             hideNoteName: false,
@@ -1413,117 +1456,116 @@
                         targetCtx.fillText(note.rhythmLabel || 'Silence', noteX, boxY + boxH - 13);
                     }
                 } else {
-                const acc = note.accidental || 'natural';
-                const isHollow = rhythm === 'half';
-                const hasDot = rhythm === 'dotted' || rhythm === 'dotted_eighth';
-                const flagCount = rhythm === 'sixteenth' ? 2 : ((rhythm === 'eighth' || rhythm === 'dotted_eighth') ? 1 : 0);
-                const stemUp = note.staffStep < 4;
+                    const acc = note.accidental || 'natural';
+                    const isHollow = rhythm === 'half';
+                    const hasDot = rhythm === 'dotted' || rhythm === 'dotted_eighth';
+                    const flagCount = rhythm === 'sixteenth' ? 2 : ((rhythm === 'eighth' || rhythm === 'dotted_eighth') ? 1 : 0);
+                    const stemUp = note.staffStep < 4;
 
-                let noteColor = state.bwStaff ? '#0f172a' : note.hex;
-                if (isDone) noteColor = '#10b981';
+                    let noteColor = state.bwStaff ? '#0f172a' : note.hex;
+                    if (isDone) noteColor = '#10b981';
 
-                if (isCurrent) {
-                    targetCtx.fillStyle = 'rgba(251, 191, 36, 0.28)';
-                    targetCtx.beginPath();
-                    targetCtx.arc(noteX, noteY, 17, 0, Math.PI * 2);
-                    targetCtx.fill();
-
-                    if (holdProgress > 0) {
-                        targetCtx.strokeStyle = '#f59e0b';
-                        targetCtx.lineWidth = 3;
+                    if (isCurrent) {
+                        targetCtx.fillStyle = 'rgba(251, 191, 36, 0.28)';
                         targetCtx.beginPath();
-                        targetCtx.arc(noteX, noteY, 17, -Math.PI / 2, -Math.PI / 2 + holdProgress * Math.PI * 2);
-                        targetCtx.stroke();
-                    }
-                }
+                        targetCtx.arc(noteX, noteY, 17, 0, Math.PI * 2);
+                        targetCtx.fill();
 
-                targetCtx.strokeStyle = '#334155';
-                targetCtx.lineWidth = 1.5;
-                if (note.staffStep <= -2) {
-                    for (let step = -2; step >= note.staffStep; step -= 2) {
-                        const ledgerY = bottomLineY - step * (lineSpacing / 2);
+                        if (holdProgress > 0) {
+                            targetCtx.strokeStyle = '#f59e0b';
+                            targetCtx.lineWidth = 3;
+                            targetCtx.beginPath();
+                            targetCtx.arc(noteX, noteY, 17, -Math.PI / 2, -Math.PI / 2 + holdProgress * Math.PI * 2);
+                            targetCtx.stroke();
+                        }
+                    }
+
+                    targetCtx.strokeStyle = '#334155';
+                    targetCtx.lineWidth = 1.5;
+                    if (note.staffStep <= -2) {
+                        for (let step = -2; step >= note.staffStep; step -= 2) {
+                            const ledgerY = bottomLineY - step * (lineSpacing / 2);
+                            targetCtx.beginPath();
+                            targetCtx.moveTo(noteX - 12, ledgerY);
+                            targetCtx.lineTo(noteX + 12, ledgerY);
+                            targetCtx.stroke();
+                        }
+                    }
+                    if (note.staffStep >= 10) {
+                        for (let step = 10; step <= note.staffStep; step += 2) {
+                            const ledgerY = bottomLineY - step * (lineSpacing / 2);
+                            targetCtx.beginPath();
+                            targetCtx.moveTo(noteX - 12, ledgerY);
+                            targetCtx.lineTo(noteX + 12, ledgerY);
+                            targetCtx.stroke();
+                        }
+                    }
+
+                    if (acc === 'sharp' || acc === 'flat') {
+                        targetCtx.fillStyle = noteColor;
+                        targetCtx.font = '800 14px serif';
+                        targetCtx.textAlign = 'center';
+                        targetCtx.textBaseline = 'middle';
+                        const accSymbol = acc === 'sharp' ? '♯' : '♭';
+                        targetCtx.fillText(accSymbol, noteX - 13, noteY);
+                    }
+
+                    targetCtx.save();
+                    targetCtx.translate(noteX, noteY);
+                    targetCtx.rotate(-0.32);
+                    if (isHollow) {
+                        targetCtx.fillStyle = '#ffffff';
+                        targetCtx.strokeStyle = noteColor;
+                        targetCtx.lineWidth = 2.2;
                         targetCtx.beginPath();
-                        targetCtx.moveTo(noteX - 12, ledgerY);
-                        targetCtx.lineTo(noteX + 12, ledgerY);
+                        targetCtx.ellipse(0, 0, 6.6, 4.6, 0, 0, Math.PI * 2);
+                        targetCtx.fill();
                         targetCtx.stroke();
-                    }
-                }
-                if (note.staffStep >= 10) {
-                    for (let step = 10; step <= note.staffStep; step += 2) {
-                        const ledgerY = bottomLineY - step * (lineSpacing / 2);
-                        targetCtx.beginPath();
-                        targetCtx.moveTo(noteX - 12, ledgerY);
-                        targetCtx.lineTo(noteX + 12, ledgerY);
-                        targetCtx.stroke();
-                    }
-                }
-
-                if (acc === 'sharp' || acc === 'flat') {
-                    targetCtx.fillStyle = noteColor;
-                    targetCtx.font = '800 14px serif';
-                    targetCtx.textAlign = 'center';
-                    targetCtx.textBaseline = 'middle';
-                    const accSymbol = acc === 'sharp' ? '♯' : '♭';
-                    targetCtx.fillText(accSymbol, noteX - 13, noteY);
-                }
-
-                targetCtx.save();
-                targetCtx.translate(noteX, noteY);
-                targetCtx.rotate(-0.32);
-                if (isHollow) {
-                    targetCtx.fillStyle = '#ffffff';
-                    targetCtx.strokeStyle = noteColor;
-                    targetCtx.lineWidth = 2.2;
-                    targetCtx.beginPath();
-                    targetCtx.ellipse(0, 0, 6.6, 4.6, 0, 0, Math.PI * 2);
-                    targetCtx.fill();
-                    targetCtx.stroke();
-                } else {
-                    targetCtx.fillStyle = noteColor;
-                    targetCtx.beginPath();
-                    targetCtx.ellipse(0, 0, 6.8, 4.8, 0, 0, Math.PI * 2);
-                    targetCtx.fill();
-                }
-                targetCtx.restore();
-
-                if (hasDot) {
-                    targetCtx.fillStyle = noteColor;
-                    const dotY = (note.staffStep % 2 === 0) ? noteY - lineSpacing * 0.45 : noteY;
-                    targetCtx.beginPath();
-                    targetCtx.arc(noteX + 10.5, dotY, 2.2, 0, Math.PI * 2);
-                    targetCtx.fill();
-                }
-
-                const stemX = stemUp ? noteX + 5.8 : noteX - 5.8;
-                const stemEndY = stemUp ? noteY - 22 : noteY + 22;
-
-                targetCtx.strokeStyle = noteColor;
-                targetCtx.lineWidth = 2.0;
-                targetCtx.beginPath();
-                targetCtx.moveTo(stemX, noteY + (stemUp ? -1 : 1));
-                targetCtx.lineTo(stemX, stemEndY);
-                targetCtx.stroke();
-
-                for (let f = 0; f < flagCount; f++) {
-                    const fy = stemUp ? stemEndY + f * 5.8 : stemEndY - f * 5.8;
-                    targetCtx.beginPath();
-                    targetCtx.moveTo(stemX, fy);
-                    if (stemUp) {
-                        targetCtx.bezierCurveTo(stemX + 8, fy + 3.5, stemX + 9, fy + 9.5, stemX + 3.5, fy + 13);
                     } else {
-                        targetCtx.bezierCurveTo(stemX + 8, fy - 3.5, stemX + 9, fy - 9.5, stemX + 3.5, fy - 13);
+                        targetCtx.fillStyle = noteColor;
+                        targetCtx.beginPath();
+                        targetCtx.ellipse(0, 0, 6.8, 4.8, 0, 0, Math.PI * 2);
+                        targetCtx.fill();
                     }
+                    targetCtx.restore();
+
+                    if (hasDot) {
+                        targetCtx.fillStyle = noteColor;
+                        const dotY = (note.staffStep % 2 === 0) ? noteY - lineSpacing * 0.45 : noteY;
+                        targetCtx.beginPath();
+                        targetCtx.arc(noteX + 10.5, dotY, 2.2, 0, Math.PI * 2);
+                        targetCtx.fill();
+                    }
+
+                    const stemX = stemUp ? noteX + 5.8 : noteX - 5.8;
+                    const stemEndY = stemUp ? noteY - 22 : noteY + 22;
+
+                    targetCtx.strokeStyle = noteColor;
+                    targetCtx.lineWidth = 2.0;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(stemX, noteY + (stemUp ? -1 : 1));
+                    targetCtx.lineTo(stemX, stemEndY);
                     targetCtx.stroke();
-                }
 
-                if (!state.hideNoteName) {
-                    targetCtx.fillStyle = noteColor;
-                    targetCtx.font = isCurrent ? '900 13px Inter, sans-serif' : '700 12px Inter, sans-serif';
-                    targetCtx.textAlign = 'center';
-                    targetCtx.textBaseline = 'middle';
-                    targetCtx.fillText(note.displayName, noteX, boxY + boxH - 13);
-                }
+                    for (let f = 0; f < flagCount; f++) {
+                        const fy = stemUp ? stemEndY + f * 5.8 : stemEndY - f * 5.8;
+                        targetCtx.beginPath();
+                        targetCtx.moveTo(stemX, fy);
+                        if (stemUp) {
+                            targetCtx.bezierCurveTo(stemX + 8, fy + 3.5, stemX + 9, fy + 9.5, stemX + 3.5, fy + 13);
+                        } else {
+                            targetCtx.bezierCurveTo(stemX + 8, fy - 3.5, stemX + 9, fy - 9.5, stemX + 3.5, fy - 13);
+                        }
+                        targetCtx.stroke();
+                    }
 
+                    if (!state.hideNoteName) {
+                        targetCtx.fillStyle = noteColor;
+                        targetCtx.font = isCurrent ? '900 13px Inter, sans-serif' : '700 12px Inter, sans-serif';
+                        targetCtx.textAlign = 'center';
+                        targetCtx.textBaseline = 'middle';
+                        targetCtx.fillText(note.displayName, noteX, boxY + boxH - 13);
+                    }
                 }
 
                 const mInfo = canvasBarMeta[idx];
@@ -1771,7 +1813,6 @@
                     holdProgress: holdPct,
                     scrollNotes: state.cameraScrollPad,
                     timeSignature: state.timeSignature,
-                pickupBeats: state.pickupBeats,
                     pickupBeats: state.pickupBeats,
                     titleText: `🎶 ${state.currentMelodyTitle} (${state.timeSignature})${progressSuffix}`
                 });
@@ -1811,7 +1852,6 @@
             const clefAreaW = 104;
             const endPadW = 54;
 
-            // Compute X positions from cumulative beats so measures never split and spacing is proportional
             const layout = [];
             let cursorX = clefAreaW + 24;
             const barlines = [];
@@ -1844,27 +1884,22 @@
 
             let svg = `<svg id="composer-score-svg" viewBox="0 0 ${totalW} ${h}" width="${totalW}" height="${h}" class="h-[122px] w-auto min-w-full bg-white border-2 border-emerald-200 rounded-xl block">`;
 
-            // 5 lines of bass clef staff
             for (let i = 0; i < 5; i++) {
                 const y = bottomLineY - i * lineSpacing;
                 svg += `<line x1="${staffLeft}" y1="${y}" x2="${staffRight}" y2="${y}" stroke="#334155" stroke-width="1.4" />`;
             }
 
-            // Clef de Fa
             const fLineY = bottomLineY - 3 * lineSpacing;
             svg += `<text x="${staffLeft + 8}" y="${fLineY + 12}" font-size="38" fill="#0f172a" font-family="serif">𝄢</text>`;
 
-            // Chiffrage de mesure
             const tsX = staffLeft + 54;
             svg += `<text x="${tsX}" y="${staffTopY + lineSpacing + 4}" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">${cfg.top}</text>`;
             svg += `<text x="${tsX}" y="${staffTopY + lineSpacing * 3 + 4}" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">${cfg.bottom}</text>`;
 
-            // Indication de levée si active
             if ((state.pickupBeats || 0) > 0) {
                 svg += `<text x="${clefAreaW + 24}" y="15" font-size="10" font-weight="800" fill="#0e7490">Levée ${state.pickupBeats} t.</text>`;
             }
 
-            // Numéros de mesure au-dessus de la portée
             const seenMeasures = new Set();
             layout.forEach(item => {
                 const mNum = item.mInfo.measureIdx + 1;
@@ -1879,7 +1914,6 @@
                 svg += `<text x="${totalW / 2}" y="20" font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">Partition défilante : clique sur une note ou un silence ci-dessous pour composer...</text>`;
             }
 
-            // Notes & silences
             layout.forEach(item => {
                 const { note, x, idx } = item;
                 const y = bottomLineY - note.staffStep * (lineSpacing / 2);
@@ -1952,7 +1986,6 @@
                 }
             });
 
-            // Barres de mesure (jamais coupées)
             barlines.forEach(bl => {
                 if (bl.final) {
                     svg += `<line x1="${bl.x}" y1="${staffTopY}" x2="${bl.x}" y2="${bottomLineY}" stroke="#0f172a" stroke-width="1.5" />`;
@@ -2286,6 +2319,7 @@
                 id: 'custom_' + Date.now(),
                 title,
                 timeSignature: state.timeSignature,
+                pickupBeats: state.pickupBeats || 0,
                 steps: state.draftNotes.map(n => ({
                     noteId: n.id,
                     rhythm: n.rhythm || 'quarter',
@@ -2425,8 +2459,11 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             resizeCanvas();
+            hydrateDefaultMelodiesFromRepo();
             requestAnimationFrame(gameLoop);
         });
     </script>
 </body>
 </html>
+
+```
