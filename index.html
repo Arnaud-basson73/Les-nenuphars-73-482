@@ -291,15 +291,7 @@
 
             <div class="p-4 overflow-y-auto flex-1 flex flex-col gap-3">
                 <div class="flex flex-wrap items-center gap-2">
-                    <input id="melody-title-input" type="text" maxlength="40" placeholder="Titre (ex: Montée au Mi aigu, Étude en Si♭...)" class="flex-1 min-w-[180px] bg-slate-50 border-2 border-slate-300 focus:border-amber-500 rounded-xl px-3.5 py-2 font-bold text-sm text-slate-800 focus:outline-none">
-                    <select id="melody-category-select" title="Catégorie de la mélodie" class="bg-amber-50 border-2 border-amber-300 text-amber-900 font-bold text-xs sm:text-sm rounded-xl px-2.5 py-2 cursor-pointer focus:outline-none">
-                        <option value="Général">📁 Général</option>
-                        <option value="Débutant">🌱 Débutant</option>
-                        <option value="Cinéma">🎬 Cinéma</option>
-                        <option value="Chansons">🎵 Chansons</option>
-                        <option value="Altérations">♯ Altérations</option>
-                        <option value="Rythmes">🥁 Rythmes</option>
-                    </select>
+                    <input id="melody-title-input" type="text" maxlength="40" placeholder="Titre (ex: Montée au Mi aigu, Étude en Si♭...)" class="flex-1 min-w-[200px] bg-slate-50 border-2 border-slate-300 focus:border-amber-500 rounded-xl px-3.5 py-2 font-bold text-sm text-slate-800 focus:outline-none">
                     <button id="toggle-mic-record-btn" type="button" class="toy-btn bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-300 font-display font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
                         <span id="mic-record-dot">🎙️</span>
                         <span id="mic-record-label">Saisir au micro : OFF</span>
@@ -376,19 +368,7 @@
                 <div class="border-t-2 border-slate-200 pt-3">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <h3 class="font-display text-base font-bold text-slate-800">📚 Mes Mélodies Enregistrées</h3>
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <select id="saved-category-filter" title="Filtrer par catégorie" class="text-xs font-extrabold bg-amber-50 text-amber-900 px-2 py-1 rounded-lg border border-amber-300 cursor-pointer focus:outline-none">
-                                <option value="ALL">Toutes catégories</option>
-                                <option value="Général">📁 Général</option>
-                                <option value="Débutant">🌱 Débutant</option>
-                                <option value="Cinéma">🎬 Cinéma</option>
-                                <option value="Chansons">🎵 Chansons</option>
-                                <option value="Altérations">♯ Altérations</option>
-                                <option value="Rythmes">🥁 Rythmes</option>
-                            </select>
-                            <button id="sort-melodies-az-btn" type="button" class="text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 cursor-pointer" title="Trier de A à Z">
-                                🔤 A→Z
-                            </button>
+                        <div class="flex items-center gap-2">
                             <button id="export-melodies-btn" type="button" class="text-xs font-extrabold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 cursor-pointer">
                                 ⬇️ Exporter (.json)
                             </button>
@@ -398,7 +378,7 @@
                             </label>
                         </div>
                     </div>
-                    <div id="saved-melodies-list" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1"></div>
+                    <div id="saved-melodies-list" class="flex flex-col gap-2 max-h-[180px] overflow-y-auto pr-1"></div>
                 </div>
             </div>
         </div>
@@ -426,8 +406,6 @@
             { id: 'D4', baseId: 'D4', pc: 2,  name: 'Ré',  writtenMidi: 62, staffStep: 11, band: 'aigu',   hex: '#ea580c', bgClass: 'bg-orange-600' },
             { id: 'E4', baseId: 'E4', pc: 4,  name: 'Mi',  writtenMidi: 64, staffStep: 12, band: 'aigu',   hex: '#ca8a04', bgClass: 'bg-yellow-600' }
         ];
-
-        const MELODY_CATEGORIES = ['Général', 'Débutant', 'Cinéma', 'Chansons', 'Altérations', 'Rythmes'];
 
         const ACCIDENTALS = [
             { id: 'flat',    symbol: '♭', label: 'Bémol',   semitoneOffset: -1 },
@@ -512,7 +490,6 @@
             {
                 id: 'builtin_1',
                 title: 'Montée jusqu\'au Mi aigu',
-                category: 'Débutant',
                 timeSignature: '4/4',
                 pickupBeats: 0,
                 steps: [
@@ -526,8 +503,8 @@
             {
                 id: 'builtin_2',
                 title: 'Jeu de Fa♯ et Si♭',
-                category: 'Altérations',
                 timeSignature: '4/4',
+                pickupBeats: 0,
                 steps: [
                     { noteId: 'F3', accidental: 'sharp',   rhythm: 'quarter' },
                     { noteId: 'G3', accidental: 'natural', rhythm: 'quarter' },
@@ -539,8 +516,8 @@
             {
                 id: 'builtin_3',
                 title: 'Élan pointé vers Mi4',
-                category: 'Rythmes',
                 timeSignature: '3/4',
+                pickupBeats: 0,
                 steps: [
                     { noteId: 'G3', accidental: 'natural', rhythm: 'dotted' },
                     { noteId: 'A3', accidental: 'natural', rhythm: 'eighth' },
@@ -551,8 +528,8 @@
             {
                 id: 'builtin_4',
                 title: 'Valse des altérations',
-                category: 'Altérations',
                 timeSignature: '6/8',
+                pickupBeats: 0,
                 steps: [
                     { noteId: 'D3', accidental: 'natural', rhythm: 'quarter' },
                     { noteId: 'E3', accidental: 'flat',    rhythm: 'quarter' },
@@ -612,6 +589,28 @@
             }
         }
 
+        async function hydrateDefaultMelodiesFromRepo() {
+            try {
+                const res = await fetch('./melodies-nenuphars.json', { cache: 'no-store' });
+                if (!res.ok) return;
+                const repoMelodies = await res.json();
+                if (!Array.isArray(repoMelodies)) return;
+
+                const existingIds = new Set(state.savedMelodies.map(m => m.id));
+                const additions = repoMelodies.filter(m => m && m.id && !existingIds.has(m.id));
+                if (additions.length > 0) {
+                    state.savedMelodies = [...additions, ...state.savedMelodies];
+                    persistSavedMelodies();
+                    savedCountBadge.textContent = String(state.savedMelodies.length);
+                    if (!composerModal.classList.contains('hidden')) {
+                        renderSavedMelodiesList();
+                    }
+                }
+            } catch (e) {
+                // Repli silencieux sur localStorage / BUILTIN_MELODIES
+            }
+        }
+
         const state = {
             audioCtx: null,
             analyser: null,
@@ -640,7 +639,6 @@
             liveAccidental: 'natural',
 
             savedMelodies: loadSavedMelodies(),
-            savedCategoryFilter: 'ALL',
             activeCustomMelodyId: null,
             draftNotes: [],
             selectedDraftRhythm: 'quarter',
@@ -689,31 +687,6 @@
         bestScoreDisplay.textContent = state.bestScore;
         savedCountBadge.textContent = state.savedMelodies.length;
         diapasonSelect.value = String(state.diapasonHz);
-
-        async function loadRepoMelodies() {
-            try {
-                const res = await fetch('./melodies-nenuphars.json', { cache: 'no-store' });
-                if (!res.ok) return;
-                const repoMelodies = await res.json();
-                if (!Array.isArray(repoMelodies)) return;
-
-                const existingIds = new Set(state.savedMelodies.map(m => m.id));
-                const additions = repoMelodies
-                    .filter(m => m && m.id && !existingIds.has(m.id))
-                    .map(m => ({
-                        ...m,
-                        category: MELODY_CATEGORIES.includes(m.category) ? m.category : 'Général'
-                    }));
-
-                if (additions.length > 0) {
-                    state.savedMelodies = [...state.savedMelodies, ...additions];
-                    persistSavedMelodies();
-                    if (!composerModal.classList.contains('hidden')) {
-                        renderSavedMelodiesList();
-                    }
-                }
-            } catch (e) {}
-        }
 
         function resizeCanvas() {
             const rect = wrapper.getBoundingClientRect();
@@ -1837,8 +1810,6 @@
         const draftCountText = document.getElementById('draft-count-text');
         const savedMelodiesList = document.getElementById('saved-melodies-list');
         const melodyTitleInput = document.getElementById('melody-title-input');
-        const melodyCategorySelect = document.getElementById('melody-category-select');
-        const savedCategoryFilter = document.getElementById('saved-category-filter');
 
         function persistSavedMelodies() {
             try {
@@ -1873,4 +1844,607 @@
                 const beats = note.beats || 1;
                 const slotW = getBeatWidthPx(beats);
                 const x = cursorX + slotW * 0.42;
-                const m
+                const mInfo = meta[i] || { measureIdx: 0, isBarlineAfter: false, isFinalBar: false };
+
+                layout.push({ note, x, slotW, mInfo, idx: i });
+                cursorX += slotW;
+
+                if (mInfo.isBarlineAfter) {
+                    const barX = cursorX + 10;
+                    barlines.push({ x: barX, measureNum: mInfo.measureIdx + 1, final: false });
+                    cursorX += 24;
+                }
+                if (mInfo.isFinalBar) {
+                    const barX = cursorX + 12;
+                    barlines.push({ x: barX, measureNum: mInfo.measureIdx + 1, final: true });
+                    cursorX += 28;
+                }
+            });
+
+            const totalW = Math.max(760, cursorX + endPadW);
+            const staffLeft = 12;
+            const staffRight = totalW - 12;
+
+            let svg = `<svg id="composer-score-svg" viewBox="0 0 ${totalW} ${h}" width="${totalW}" height="${h}" class="h-[122px] w-auto min-w-full bg-white border-2 border-emerald-200 rounded-xl block">`;
+
+            for (let i = 0; i < 5; i++) {
+                const y = bottomLineY - i * lineSpacing;
+                svg += `<line x1="${staffLeft}" y1="${y}" x2="${staffRight}" y2="${y}" stroke="#334155" stroke-width="1.4" />`;
+            }
+
+            const fLineY = bottomLineY - 3 * lineSpacing;
+            svg += `<text x="${staffLeft + 8}" y="${fLineY + 12}" font-size="38" fill="#0f172a" font-family="serif">𝄢</text>`;
+
+            const tsX = staffLeft + 54;
+            svg += `<text x="${tsX}" y="${staffTopY + lineSpacing + 4}" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">${cfg.top}</text>`;
+            svg += `<text x="${tsX}" y="${staffTopY + lineSpacing * 3 + 4}" font-size="13" font-weight="900" fill="#0f172a" text-anchor="middle">${cfg.bottom}</text>`;
+
+            if ((state.pickupBeats || 0) > 0) {
+                svg += `<text x="${clefAreaW + 24}" y="15" font-size="10" font-weight="800" fill="#0e7490">Levée ${state.pickupBeats} t.</text>`;
+            }
+
+            const seenMeasures = new Set();
+            layout.forEach(item => {
+                const mNum = item.mInfo.measureIdx + 1;
+                if (!seenMeasures.has(mNum)) {
+                    seenMeasures.add(mNum);
+                    const labelX = (item.idx === 0 && (state.pickupBeats || 0) > 0) ? item.x + 48 : item.x - 8;
+                    svg += `<text x="${labelX}" y="15" font-size="10" font-weight="800" fill="#047857">M${mNum}</text>`;
+                }
+            });
+
+            if (layout.length === 0) {
+                svg += `<text x="${totalW / 2}" y="20" font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">Partition défilante : clique sur une note ou un silence ci-dessous pour composer...</text>`;
+            }
+
+            layout.forEach(item => {
+                const { note, x, idx } = item;
+                const y = bottomLineY - note.staffStep * (lineSpacing / 2);
+                const rhythm = note.rhythm || 'quarter';
+                const acc = note.accidental || 'natural';
+                const isSelected = idx === selectedDraftIdx;
+
+                if (isSelected) {
+                    svg += `<rect x="${x - 18}" y="${staffTopY - 12}" width="36" height="${bottomLineY - staffTopY + 24}" rx="8" fill="rgba(245, 158, 11, 0.18)" stroke="#d97706" stroke-width="1.5" />`;
+                }
+
+                if (note.isRest) {
+                    const sym = (RHYTHMS_BY_ID[rhythm] || RHYTHMS_BY_ID.rest_quarter).symbol;
+                    svg += `<g class="composer-event-node cursor-pointer" data-idx="${idx}">`;
+                    svg += `<rect x="${x - 16}" y="${staffTopY - 8}" width="32" height="${bottomLineY - staffTopY + 16}" fill="transparent" />`;
+                    svg += `<text x="${x}" y="${bottomLineY - 2 * lineSpacing + 7}" font-size="22" font-weight="800" fill="${isSelected ? '#b45309' : '#334155'}" text-anchor="middle">${sym}</text>`;
+                    if (!state.hideNoteName) {
+                        svg += `<text x="${x}" y="${h - 9}" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">${note.rhythmLabel || 'Silence'}</text>`;
+                    }
+                    svg += `</g>`;
+                } else {
+                    const isHollow = rhythm === 'half';
+                    const hasDot = rhythm === 'dotted' || rhythm === 'dotted_eighth';
+                    const flagCount = rhythm === 'sixteenth' ? 2 : ((rhythm === 'eighth' || rhythm === 'dotted_eighth') ? 1 : 0);
+                    const stemUp = note.staffStep < 4;
+                    const color = isSelected ? '#b45309' : (state.bwStaff ? '#0f172a' : note.hex);
+
+                    svg += `<g class="composer-event-node cursor-pointer" data-idx="${idx}">`;
+                    svg += `<rect x="${x - 16}" y="${staffTopY - 10}" width="32" height="${bottomLineY - staffTopY + 20}" fill="transparent" />`;
+
+                    if (note.staffStep <= -2) {
+                        for (let step = -2; step >= note.staffStep; step -= 2) {
+                            const ly = bottomLineY - step * (lineSpacing / 2);
+                            svg += `<line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" stroke="#334155" stroke-width="1.4" />`;
+                        }
+                    }
+                    if (note.staffStep >= 10) {
+                        for (let step = 10; step <= note.staffStep; step += 2) {
+                            const ly = bottomLineY - step * (lineSpacing / 2);
+                            svg += `<line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" stroke="#334155" stroke-width="1.4" />`;
+                        }
+                    }
+
+                    if (acc === 'sharp' || acc === 'flat') {
+                        svg += `<text x="${x - 14}" y="${y + 5}" font-size="15" font-weight="800" fill="${color}" text-anchor="middle">${acc === 'sharp' ? '♯' : '♭'}</text>`;
+                    }
+
+                    svg += `<ellipse cx="${x}" cy="${y}" rx="6.8" ry="4.8" transform="rotate(-18 ${x} ${y})" fill="${isHollow ? '#ffffff' : color}" stroke="${color}" stroke-width="${isHollow ? 2.2 : 0}" />`;
+
+                    if (hasDot) {
+                        const dotY = (note.staffStep % 2 === 0) ? y - lineSpacing * 0.45 : y;
+                        svg += `<circle cx="${x + 11}" cy="${dotY}" r="2.2" fill="${color}" />`;
+                    }
+
+                    const stemX = stemUp ? x + 5.8 : x - 5.8;
+                    const stemEndY = stemUp ? y - 22 : y + 22;
+                    svg += `<line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemEndY}" stroke="${color}" stroke-width="2" />`;
+                    for (let f = 0; f < flagCount; f++) {
+                        const fy = stemUp ? stemEndY + f * 5.8 : stemEndY - f * 5.8;
+                        const path = stemUp
+                            ? `M ${stemX} ${fy} C ${stemX + 8} ${fy + 3.5}, ${stemX + 9} ${fy + 9.5}, ${stemX + 3.5} ${fy + 13}`
+                            : `M ${stemX} ${fy} C ${stemX + 8} ${fy - 3.5}, ${stemX + 9} ${fy - 9.5}, ${stemX + 3.5} ${fy - 13}`;
+                        svg += `<path d="${path}" fill="none" stroke="${color}" stroke-width="2" />`;
+                    }
+
+                    if (!state.hideNoteName) {
+                        svg += `<text x="${x}" y="${h - 9}" font-size="11" font-weight="800" fill="${color}" text-anchor="middle">${note.displayName}</text>`;
+                    }
+                    svg += `</g>`;
+                }
+            });
+
+            barlines.forEach(bl => {
+                if (bl.final) {
+                    svg += `<line x1="${bl.x}" y1="${staffTopY}" x2="${bl.x}" y2="${bottomLineY}" stroke="#0f172a" stroke-width="1.5" />`;
+                    svg += `<line x1="${bl.x + 5}" y1="${staffTopY}" x2="${bl.x + 5}" y2="${bottomLineY}" stroke="#0f172a" stroke-width="3.2" />`;
+                } else {
+                    svg += `<line x1="${bl.x}" y1="${staffTopY}" x2="${bl.x}" y2="${bottomLineY}" stroke="#0f172a" stroke-width="1.8" />`;
+                }
+            });
+
+            svg += `</svg>`;
+            return svg;
+        }
+
+        function renderComposerNoteStrip() {
+            composerNoteStrip.innerHTML = '';
+            if (state.draftNotes.length === 0) {
+                composerNoteStrip.innerHTML = '<span class="text-[11px] font-bold text-slate-400 italic">Aucune note dans la liste</span>';
+                return;
+            }
+
+            state.draftNotes.forEach((note, idx) => {
+                const sym = (RHYTHMS_BY_ID[note.rhythm] || RHYTHMS_BY_ID.quarter).symbol;
+                const isSel = idx === selectedDraftIdx;
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = isSel
+                    ? 'shrink-0 bg-amber-200 border-2 border-amber-500 rounded-lg px-2 py-0.5 text-[11px] font-extrabold text-amber-950 cursor-pointer flex items-center gap-1'
+                    : 'shrink-0 bg-white hover:bg-amber-50 border border-slate-300 hover:border-amber-400 rounded-lg px-2 py-0.5 text-[11px] font-extrabold text-slate-800 cursor-pointer flex items-center gap-1';
+                chip.title = `Clic: écouter/sélectionner • Shift+Clic: supprimer`;
+                chip.innerHTML = `<span class="text-slate-400">#${idx + 1}</span><span>${note.displayName}${sym}</span>`;
+                chip.addEventListener('click', (e) => {
+                    if (e.shiftKey) {
+                        state.draftNotes.splice(idx, 1);
+                        if (selectedDraftIdx >= state.draftNotes.length) selectedDraftIdx = state.draftNotes.length - 1;
+                        renderComposerStaff();
+                        return;
+                    }
+                    selectedDraftIdx = idx;
+                    if (!note.isRest) playSynthNote(getSoundingMidi(note), 0.3);
+                    renderComposerStaff();
+                });
+                composerNoteStrip.appendChild(chip);
+            });
+        }
+
+        function renderComposerStaff() {
+            composerStaffGrid.innerHTML = createScrollingScoreSVG(state.draftNotes);
+
+            composerStaffGrid.querySelectorAll('.composer-event-node').forEach(nodeEl => {
+                nodeEl.addEventListener('click', (e) => {
+                    const idx = parseInt(nodeEl.dataset.idx || '-1', 10);
+                    if (idx < 0 || idx >= state.draftNotes.length) return;
+                    if (e.shiftKey) {
+                        state.draftNotes.splice(idx, 1);
+                        if (selectedDraftIdx >= state.draftNotes.length) selectedDraftIdx = state.draftNotes.length - 1;
+                        renderComposerStaff();
+                        return;
+                    }
+                    selectedDraftIdx = idx;
+                    const n = state.draftNotes[idx];
+                    if (n && !n.isRest) playSynthNote(getSoundingMidi(n), 0.3);
+                    renderComposerStaff();
+                });
+            });
+
+            draftCountText.textContent = `${state.draftNotes.length} / ${MAX_MELODY_NOTES} notes ajoutées`;
+            renderComposerNoteStrip();
+            composerStaffGrid.scrollLeft = composerStaffGrid.scrollWidth;
+        }
+
+        function addNoteToDraft(noteId, rhythmId = state.selectedDraftRhythm, accidentalId = state.selectedDraftAccidental) {
+            if (state.draftNotes.length >= MAX_MELODY_NOTES) return;
+            const stepObj = createMelodyStep(noteId, rhythmId, accidentalId);
+            state.draftNotes.push(stepObj);
+            playSynthNote(getSoundingMidi(stepObj), Math.max(0.18, (stepObj.beats || 1) * 0.35));
+            renderComposerStaff();
+        }
+
+        function renderAccidentalSelector() {
+            const container = document.getElementById('accidental-selector-buttons');
+            container.innerHTML = '';
+            ACCIDENTALS.forEach(acc => {
+                const isSelected = state.selectedDraftAccidental === acc.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isSelected
+                    ? 'toy-btn bg-amber-600 text-white font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-amber-200 shadow cursor-pointer flex items-center gap-1'
+                    : 'toy-btn bg-white hover:bg-amber-100 text-amber-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-amber-200 cursor-pointer flex items-center gap-1';
+                btn.innerHTML = `<span class="text-sm leading-none">${acc.symbol}</span><span>${acc.label}</span>`;
+                btn.addEventListener('click', () => {
+                    state.selectedDraftAccidental = acc.id;
+                    renderAccidentalSelector();
+                    renderComposerNoteButtons();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderRhythmSelector() {
+            const container = document.getElementById('rhythm-selector-buttons');
+            container.innerHTML = '';
+            RHYTHMS.forEach(r => {
+                const isSelected = state.selectedDraftRhythm === r.id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = isSelected
+                    ? 'toy-btn bg-indigo-600 text-white font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-indigo-200 shadow cursor-pointer flex items-center gap-1'
+                    : 'toy-btn bg-white hover:bg-indigo-100 text-indigo-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border-2 border-indigo-200 cursor-pointer flex items-center gap-1';
+                btn.innerHTML = `<span class="text-sm leading-none">${r.symbol}</span><span>${r.label}</span>`;
+                btn.addEventListener('click', () => {
+                    state.selectedDraftRhythm = r.id;
+                    renderRhythmSelector();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderComposerNoteButtons() {
+            const container = document.getElementById('composer-note-buttons');
+            container.innerHTML = '';
+            NOTES.forEach(note => {
+                const previewStep = createMelodyStep(note.id, 'quarter', state.selectedDraftAccidental);
+                const subTag = note.band === 'aigu' ? 'aigu' : (note.band === 'grave' ? 'grave' : 'portée');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `toy-btn ${note.bgClass} text-white font-display font-bold py-2 px-1 rounded-xl border-2 border-white shadow flex flex-col items-center justify-center cursor-pointer leading-tight`;
+                btn.innerHTML = `
+                    <span class="text-xs sm:text-sm">${previewStep.displayName}</span>
+                    <span class="text-[10px] opacity-90">${subTag}</span>
+                `;
+                btn.addEventListener('click', () => addNoteToDraft(note.id));
+                container.appendChild(btn);
+            });
+        }
+
+        function handleMicDraftRecording(dt) {
+            if (state.draftNotes.length >= MAX_MELODY_NOTES) return;
+            if (state.detectedMidi === null) {
+                state.micRecordHoldTimer = 0;
+                state.micRecordWaitSilence = false;
+                return;
+            }
+            if (state.micRecordWaitSilence) return;
+
+            let bestNote = null;
+            let bestDist = 999;
+            NOTES.forEach(n => {
+                const candidate = createMelodyStep(n.id, state.selectedDraftRhythm, state.selectedDraftAccidental);
+                const expected = getSoundingMidi(candidate);
+                const diff = state.anyOctave
+                    ? Math.min(((state.detectedMidi - expected) % 12 + 12) % 12, 12 - (((state.detectedMidi - expected) % 12 + 12) % 12))
+                    : Math.abs(state.detectedMidi - expected);
+                if (diff < bestDist) {
+                    bestDist = diff;
+                    bestNote = n;
+                }
+            });
+
+            if (bestNote && bestDist <= 0.42) {
+                state.micRecordHoldTimer += dt;
+                if (state.micRecordHoldTimer >= 0.42) {
+                    state.micRecordHoldTimer = 0;
+                    state.micRecordWaitSilence = true;
+                    addNoteToDraft(bestNote.id);
+                }
+            } else {
+                state.micRecordHoldTimer = 0;
+            }
+        }
+
+        function renderSavedMelodiesList() {
+            savedMelodiesList.innerHTML = '';
+            if (state.savedMelodies.length === 0) {
+                savedMelodiesList.innerHTML = `
+                    <p class="text-xs font-bold text-slate-400 italic py-2 text-center">
+                        Aucune mélodie personnelle enregistrée pour l'instant. Compose la tienne ci-dessus !
+                    </p>
+                `;
+                return;
+            }
+
+            state.savedMelodies.forEach(mel => {
+                const steps = normalizeStoredSteps(mel);
+                const previewText = steps.slice(0, 10).map(s => {
+                    const sym = (RHYTHMS_BY_ID[s.rhythm] || RHYTHMS_BY_ID.quarter).symbol;
+                    return `${s.displayName}${sym}`;
+                }).join(' ') + (steps.length > 10 ? ` … (${steps.length} notes)` : '');
+
+                const row = document.createElement('div');
+                row.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div>
+                        <div class="font-display font-bold text-sm text-slate-800">${mel.title}</div>
+                        <div class="text-xs font-bold text-emerald-700">${previewText}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" class="play-saved-btn toy-btn bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer">
+                            ▶️ Jouer
+                        </button>
+                        <button type="button" class="edit-saved-btn toy-btn bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border border-amber-300 cursor-pointer" title="Charger dans l'éditeur">
+                            ✏️
+                        </button>
+                        <button type="button" class="del-saved-btn toy-btn bg-rose-100 hover:bg-rose-200 text-rose-700 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl border border-rose-300 cursor-pointer" title="Supprimer">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('.play-saved-btn').addEventListener('click', () => {
+                    state.activeCustomMelodyId = mel.id;
+                    closeComposerModal();
+                    if (state.gameState !== 'playing') {
+                        startGame();
+                    } else {
+                        startNewRiverCrossing();
+                    }
+                });
+
+                row.querySelector('.edit-saved-btn').addEventListener('click', () => {
+                    melodyTitleInput.value = mel.title;
+                    state.draftNotes = steps;
+                    renderComposerStaff();
+                });
+
+                row.querySelector('.del-saved-btn').addEventListener('click', () => {
+                    state.savedMelodies = state.savedMelodies.filter(item => item.id !== mel.id);
+                    persistSavedMelodies();
+                    renderSavedMelodiesList();
+                });
+
+                savedMelodiesList.appendChild(row);
+            });
+        }
+
+        function openComposerModal() {
+            clearDemoTimers();
+            const cTs = document.getElementById('composer-time-signature-select');
+            if (cTs) cTs.value = state.timeSignature;
+            const cPu = document.getElementById('composer-pickup-select');
+            if (cPu) cPu.value = String(state.pickupBeats);
+            renderAccidentalSelector();
+            renderRhythmSelector();
+            renderComposerNoteButtons();
+            renderComposerStaff();
+            renderSavedMelodiesList();
+            composerModal.classList.remove('hidden');
+        }
+
+        function closeComposerModal() {
+            state.micRecordMode = false;
+            document.getElementById('mic-record-label').textContent = 'Saisir au micro : OFF';
+            document.getElementById('toggle-mic-record-btn').classList.remove('bg-rose-500', 'text-white');
+            document.getElementById('toggle-mic-record-btn').classList.add('bg-rose-100', 'text-rose-800');
+            composerModal.classList.add('hidden');
+        }
+
+        document.getElementById('close-mic-alert-btn').addEventListener('click', () => {
+            document.getElementById('mic-alert').classList.add('hidden');
+        });
+        document.getElementById('toggle-mic-btn').addEventListener('click', toggleMicrophone);
+        document.getElementById('start-game-btn').addEventListener('click', startGame);
+        document.getElementById('start-composer-btn').addEventListener('click', openComposerModal);
+        document.getElementById('open-composer-btn').addEventListener('click', openComposerModal);
+        document.getElementById('close-composer-btn').addEventListener('click', closeComposerModal);
+
+        document.querySelectorAll('.live-acc-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.liveAccidental = btn.dataset.acc;
+                syncAccidentalButtons();
+                renderPianoKeys();
+            });
+        });
+
+        document.getElementById('replay-echo-btn').addEventListener('click', () => {
+            if (state.gameState === 'playing' && state.melodyNotes.length > 0) {
+                playEchoDemonstration();
+            }
+        });
+
+        document.getElementById('scroll-score-left-btn').addEventListener('click', () => {
+            composerStaffGrid.scrollLeft = Math.max(0, composerStaffGrid.scrollLeft - 260);
+        });
+        document.getElementById('scroll-score-right-btn').addEventListener('click', () => {
+            composerStaffGrid.scrollLeft = Math.min(composerStaffGrid.scrollWidth, composerStaffGrid.scrollLeft + 260);
+        });
+
+        document.getElementById('undo-note-btn').addEventListener('click', () => {
+            state.draftNotes.pop();
+            renderComposerStaff();
+        });
+
+        document.getElementById('clear-draft-btn').addEventListener('click', () => {
+            state.draftNotes = [];
+            renderComposerStaff();
+        });
+
+        document.getElementById('preview-draft-btn').addEventListener('click', () => {
+            if (state.draftNotes.length === 0) return;
+            ensureAudioContext();
+            const secPerBeat = 60 / state.bpm;
+            let elapsedMs = 0;
+            state.draftNotes.forEach(note => {
+                const durSec = (note.beats || 1) * secPerBeat;
+                setTimeout(() => playSynthNote(getSoundingMidi(note), Math.max(0.14, durSec * 0.88)), elapsedMs);
+                elapsedMs += durSec * 1000;
+            });
+        });
+
+        document.getElementById('toggle-mic-record-btn').addEventListener('click', async () => {
+            if (!state.isListening) {
+                await toggleMicrophone();
+            }
+            state.micRecordMode = !state.micRecordMode;
+            const btn = document.getElementById('toggle-mic-record-btn');
+            const label = document.getElementById('mic-record-label');
+            if (state.micRecordMode) {
+                label.textContent = 'Saisir au micro : ON';
+                btn.classList.remove('bg-rose-100', 'text-rose-800');
+                btn.classList.add('bg-rose-500', 'text-white');
+            } else {
+                label.textContent = 'Saisir au micro : OFF';
+                btn.classList.remove('bg-rose-500', 'text-white');
+                btn.classList.add('bg-rose-100', 'text-rose-800');
+            }
+        });
+
+        document.getElementById('save-melody-btn').addEventListener('click', () => {
+            if (state.draftNotes.length === 0) return;
+            const title = melodyTitleInput.value.trim() || `Mélodie #${state.savedMelodies.length + 1}`;
+            const newEntry = {
+                id: 'custom_' + Date.now(),
+                title,
+                timeSignature: state.timeSignature,
+                pickupBeats: state.pickupBeats || 0,
+                steps: state.draftNotes.map(n => ({
+                    noteId: n.id,
+                    rhythm: n.rhythm || 'quarter',
+                    accidental: n.accidental || 'natural'
+                }))
+            };
+            state.savedMelodies.unshift(newEntry);
+            persistSavedMelodies();
+            renderSavedMelodiesList();
+            melodyTitleInput.value = '';
+            state.draftNotes = [];
+            renderComposerStaff();
+        });
+
+        document.getElementById('export-melodies-btn').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state.savedMelodies, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mes_melodies_fagottino.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('import-melodies-input').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const imported = JSON.parse(String(reader.result));
+                    if (Array.isArray(imported)) {
+                        imported.forEach(item => {
+                            if (item && typeof item.title === 'string' && (Array.isArray(item.steps) || Array.isArray(item.noteIds))) {
+                                const steps = Array.isArray(item.steps)
+                                    ? item.steps
+                                        .filter(s => s && NOTES_BY_ID[s.noteId])
+                                        .map(s => ({
+                                            noteId: s.noteId,
+                                            rhythm: RHYTHMS_BY_ID[s.rhythm] ? s.rhythm : 'quarter',
+                                            accidental: ACCIDENTALS_BY_ID[s.accidental] ? s.accidental : 'natural'
+                                        }))
+                                    : item.noteIds.filter(id => NOTES_BY_ID[id]).map(id => ({ noteId: id, rhythm: 'quarter', accidental: 'natural' }));
+                                if (steps.length > 0) {
+                                    state.savedMelodies.push({
+                                        id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                                        title: item.title,
+                                        timeSignature: TIME_SIGNATURES[item.timeSignature] ? item.timeSignature : '4/4',
+                                        steps: steps.slice(0, MAX_MELODY_NOTES)
+                                    });
+                                }
+                            }
+                        });
+                        persistSavedMelodies();
+                        renderSavedMelodiesList();
+                    }
+                } catch (err) {}
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        document.getElementById('instrument-select').addEventListener('change', (e) => {
+            state.instrumentMode = e.target.value;
+            renderPianoKeys();
+        });
+
+        diapasonSelect.addEventListener('change', (e) => {
+            state.diapasonHz = parseInt(e.target.value, 10) || 442;
+            localStorage.setItem('fagottino_diapason_hz', String(state.diapasonHz));
+        });
+
+        document.getElementById('melody-source-select').addEventListener('change', (e) => {
+            state.melodySource = e.target.value;
+            if (state.gameState === 'playing') startNewRiverCrossing();
+        });
+
+        document.getElementById('time-signature-select').addEventListener('change', (e) => {
+            state.timeSignature = TIME_SIGNATURES[e.target.value] ? e.target.value : '4/4';
+            const cTs = document.getElementById('composer-time-signature-select');
+            if (cTs) cTs.value = state.timeSignature;
+            if (!composerModal.classList.contains('hidden')) renderComposerStaff();
+            if (state.gameState === 'playing') playEchoDemonstration();
+        });
+
+        document.getElementById('composer-time-signature-select').addEventListener('change', (e) => {
+            state.timeSignature = TIME_SIGNATURES[e.target.value] ? e.target.value : '4/4';
+            const mTs = document.getElementById('time-signature-select');
+            if (mTs) mTs.value = state.timeSignature;
+            renderComposerStaff();
+        });
+
+        document.getElementById('pickup-select').addEventListener('change', (e) => {
+            state.pickupBeats = parseFloat(e.target.value) || 0;
+            const cPu = document.getElementById('composer-pickup-select');
+            if (cPu) cPu.value = String(state.pickupBeats);
+            if (!composerModal.classList.contains('hidden')) renderComposerStaff();
+            if (state.gameState === 'playing') playEchoDemonstration();
+        });
+
+        document.getElementById('composer-pickup-select').addEventListener('change', (e) => {
+            state.pickupBeats = parseFloat(e.target.value) || 0;
+            const mPu = document.getElementById('pickup-select');
+            if (mPu) mPu.value = String(state.pickupBeats);
+            renderComposerStaff();
+        });
+
+        document.getElementById('bpm-select').addEventListener('change', (e) => {
+            state.bpm = parseInt(e.target.value, 10) || 84;
+            if (state.gameState === 'playing') playEchoDemonstration();
+        });
+
+        document.getElementById('memory-mode-select').addEventListener('change', (e) => {
+            state.memoryMode = e.target.value;
+        });
+
+        document.getElementById('hide-note-name-checkbox').addEventListener('change', (e) => {
+            state.hideNoteName = e.target.checked;
+            if (!composerModal.classList.contains('hidden')) renderComposerStaff();
+        });
+
+        document.getElementById('bw-staff-checkbox').addEventListener('change', (e) => {
+            state.bwStaff = e.target.checked;
+            if (!composerModal.classList.contains('hidden')) renderComposerStaff();
+        });
+
+        document.getElementById('any-octave-checkbox').addEventListener('change', (e) => {
+            state.anyOctave = e.target.checked;
+        });
+
+        document.getElementById('no-accidentals-checkbox').addEventListener('change', (e) => {
+            state.noAccidentals = e.target.checked;
+            if (state.gameState === 'playing') {
+                startNewRiverCrossing();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvas();
+            hydrateDefaultMelodiesFromRepo();
+            requestAnimationFrame(gameLoop);
+        });
+    </script>
+</body>
+</html>
