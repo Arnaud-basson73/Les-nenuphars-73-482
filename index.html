@@ -1,20 +1,3 @@
-Voici votre fichier `index.html` complet et mis à jour.
-
-### Ce qui a été ajouté / corrigé :
-
-* **Chargement automatique de `melodies-nenuphars.json`** au démarrage via `hydrateDefaultMelodiesFromRepo()`, avec fusion sans doublon dans `localStorage` et repli silencieux si le fichier n’est pas encore présent.
-
-
-* **Initialisation de `pickupBeats: 0`** dans `state` et sauvegarde de la levée dans `save-melody-btn`.
-
-
-* **Suppression de la ligne en double** `pickupBeats: state.pickupBeats,` dans `gameLoop`.
-
-
-
-Pensez bien à placer votre fichier **`melodies-nenuphars.json`** (sans espace dans le nom) à la racine de votre dépôt GitHub, juste à côté de `index.html`.
-
-```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -2465,5 +2448,3 @@ Pensez bien à placer votre fichier **`melodies-nenuphars.json`** (sans espace d
     </script>
 </body>
 </html>
-
-```
